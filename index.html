@@ -190,6 +190,8 @@ body.shopv .appbar .row,body.shopv .appbar .active,body.shopv .note,body.shopv .
 .mtg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0}
 .mt{display:inline-block;font-size:12.5px;font-weight:700;line-height:1.25;padding:3px 8px;border-radius:999px}
 .mt.r{background:rgba(255,77,46,.16);color:#ff8a70}
+.mt.sk{background:transparent;box-shadow:inset 0 0 0 1px currentColor}
+.skl{font-size:12.5px;color:var(--mut);align-self:center;margin-inline-start:4px}
 .mt.o{background:rgba(255,150,40,.14);color:#ffa64d}
 .mt.y{background:rgba(255,215,0,.11);color:#f5d547}
 .lgd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 0;font-size:13px;color:var(--mut)}
@@ -528,12 +530,15 @@ const LV=["","בסיסי","נפוץ","בינוני","מיוחד","נדיר"];
 // chance that an ingredient the user did not say is at home anyway, by level (level 1 is always assumed)
 const P_HOME={2:.7,3:.35,4:.1,5:.03};
 // an unsaid main component ("m") is less likely: people usually name their protein and base
-const MAIN_CUT=.75;
+const MAIN_CUT=.6;
+// role: a flavour item ("f") of level 2-3 can be left out and the dish still works, so an unsaid one costs only part of its gap.
+// it stays required when it is level 4+ (fish sauce, tamarind) or its head word is in the dish name (parmesan in "בקרום פרמזן")
+const SKIP_F=.6;
 // cuisine lift: special items (level 3+) the user said for a dish raise the chance of its unsaid items (said tamarind and fish sauce, likely has oyster sauce).
 // evidence E = sum of -ln(P_HOME) over those said items; each unsaid chance p becomes p+(1-p)*(1-exp(-E/LIFT_E))
 const LIFT_E=4;
 // "כנראה יש": every unsaid item is at least as likely as an unsaid common main component, and none is level 5; with no special items said this means only common items are unsaid
-const LIKELY=P_HOME[2]*MAIN_CUT;
+const LIKELY=P_HOME[2]*.75;
 // hide a dish when nothing in it was said, when more than MAX_UNSAID items are unsaid, when more than MAX_HARD of them are level 3+, or when its chance falls below MIN_P
 const MAX_UNSAID=8,MAX_HARD=3,MIN_P=.02;
 // an unsaid level-5 item also hides the dish, unless the user said at least one level RARE_OK+ item of it
@@ -552,7 +557,7 @@ function orAlts(t){const out=[];String(t).replace(/\(.*?\)/g," ").replace(/,\s*�
 const lvOf=(a,c)=>(RANK[a]||RANK[c]||[3,"f"]);
 const wt=l=>-Math.log(P_HOME[l]);
 // one dish against what the user said: each needed item is said, swapped, or unsaid with a chance by rarity
-function needs(r,pan=pantry){const seen=new Set(),items=[];
+function needs(r,pan=pantry){const seen=new Set(),items=[],NS=new Set(tok(r.n).map(stem));
  r.ing.forEach(([,it])=>it.forEach(([,t,o])=>{if(o)return;const c=canon(t);if(!c||seen.has(c))return;const A=[...new Set([...alts(c),...orAlts(t)])];if(A.some(a=>STAPLE.test(a)))return;
   const L=A.map(a=>({a,l:lvOf(a,c)[0],k:lvOf(a,c)[1]}));const lv=Math.min(...L.map(x=>x.l));if(lv<=1)return;seen.add(c);
   const k=lvOf(c,c)[1]==="m"||L.some(x=>x.k==="m")?"m":"f",easy=L.find(x=>x.l===lv).a,name=easy===A[0]||alts(c).includes(easy)?c:c+" או "+easy;
@@ -562,12 +567,14 @@ function needs(r,pan=pantry){const seen=new Set(),items=[];
    const p=pan.find(p=>groupsOf(p).some(i=>gs.includes(i)));if(!p)continue;
    if(Ax.every(w=>stems(p).includes(w)))items.push({c,lv,k,st:"have",ls:lp(p,x.l)});else items.push({c,lv,k,st:"sub",ls:lp(p,x.l),y:p});return}
   items.push({c:name.replace(/\s*\(.*$/,""),lv,k,st:"miss"})}));
- const got=items.filter(x=>x.st!=="miss"),miss=items.filter(x=>x.st==="miss").sort((a,b)=>b.lv-a.lv);
+ const got=items.filter(x=>x.st!=="miss"),miss=items.filter(x=>x.st==="miss");
+ miss.forEach(x=>{const w=x.c.split(" ")[0];x.sk=x.k==="f"&&x.lv<=3&&!(w.length>2&&NS.has(stem(w)))});
+ miss.sort((a,b)=>a.sk-b.sk||b.lv-a.lv);
  const tot=items.reduce((s,x)=>s+wt(x.ls||x.lv),0),cover=tot?got.reduce((s,x)=>s+wt(x.ls),0)/tot:0;
  const lift=1-Math.exp(-got.reduce((s,x)=>s+(x.ls>=3?wt(x.ls):0),0)/LIFT_E);
- let like=1,low=0;miss.forEach(x=>{const p0=P_HOME[x.lv]*(x.k==="m"?MAIN_CUT:1),p=p0+(1-p0)*lift;x.p=p;like*=p;if(p<LIKELY-1e-9||x.lv>=5)low++});
- const hard=miss.filter(x=>x.lv>=3).length,rare5=miss.some(x=>x.lv>=5),saidRare=got.some(x=>x.ls>=RARE_OK);
- const show=got.length>0&&miss.length<=MAX_UNSAID&&hard<=MAX_HARD&&like>=MIN_P&&(!rare5||saidRare);
+ let like=1,low=0;miss.forEach(x=>{const p0=P_HOME[x.lv]*(x.k==="m"?MAIN_CUT:1),p1=p0+(1-p0)*lift,p=x.sk?p1+(1-p1)*SKIP_F:p1;x.p=p;like*=p;if(p<LIKELY-1e-9||x.lv>=5)low++});
+ const hard=miss.filter(x=>!x.sk&&x.lv>=3).length,rare5=miss.some(x=>x.lv>=5),saidRare=got.some(x=>x.ls>=RARE_OK);
+ const show=got.length>0&&got.some(x=>x.k==="m")===items.some(x=>x.k==="m")&&miss.filter(x=>!x.sk).length+miss.filter(x=>x.sk).length/2<=MAX_UNSAID&&hard<=MAX_HARD&&like>=MIN_P&&(!rare5||saidRare);
  const grp=!miss.length?0:!low?1:2;
  return{have:got.length,need:items.length,miss,swaps:got.filter(x=>x.st==="sub").map(x=>[x.c,x.y]),like,cover,lift,rare5,show,grp}}
 // the "בבית" results: "יש הכול", "כנראה יש", "חסרים מצרכים", each sorted by chance (level-5 gaps last in the third)
@@ -583,7 +590,7 @@ function renderHome(){const g=document.getElementById("grid");
  const G=homeResults(),any=G.some(x=>x.length);
  document.getElementById("count").textContent=pantry.length?(G[0].length?G[0].length+" אפשר להכין":"עוד אין מנה מלאה"):"";
  const TG=l=>l>=4?"r":l===3?"o":"y";
- const line=x=>(x.swaps.length?`<p class="miss ok">${x.swaps.map(([c,y])=>"במקום "+esc(c)+": "+esc(y)).join(" · ")}</p>`:"")+(x.miss.length?`<p class="mtg">${x.miss.map(m=>`<span class="mt ${TG(m.lv)}">${esc(m.c)}<span class="vh"> (${LV[m.lv]})</span></span>`).join("")}</p>`:`<p class="miss ok">יש הכול</p>`);
+ const line=x=>(x.swaps.length?`<p class="miss ok">${x.swaps.map(([c,y])=>"במקום "+esc(c)+": "+esc(y)).join(" · ")}</p>`:"")+(x.miss.length?`<p class="mtg">${x.miss.map((m,i)=>(m.sk&&!(i&&x.miss[i-1].sk)?`<span class="skl">אפשר בלי:</span>`:"")+`<span class="mt ${TG(m.lv)}${m.sk?" sk":""}">${esc(m.c)}<span class="vh"> (${LV[m.lv]})</span></span>`).join("")}</p>`:`<p class="miss ok">יש הכול</p>`);
  const grp=(t,xs)=>xs.length?`<div class="shh in"><h2>${t}</h2></div><div class="rows">${xs.slice(0,14).map(x=>rowC(x.r,line(x))).join("")}</div>`:"";
  g.innerHTML=`<div class="home"><div class="hin">${SR?`<button class="mic" id="mic">${micSvg}<span>לספר מה יש בבית</span></button>`:""}
 <p>${SR?"או לכתוב":"אפשר לכתוב, או ללחוץ על המיקרופון במקלדת ולהגיד"}: חלבונים, ירקות, תבלינים ורטבים. בסיסיים כמו מלח, פלפל, סוכר, קמח ושמן נחשבים כאילו יש. מה שלא אמרת מסומן לפי כמה הוא נדיר, ומצרך דומה שיש נחשב החלפה.</p>
