@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>המתכונים שלי</title>
 <meta name="description" content="ספר מתכונים ביתי בעברית, בעיקר חזה עוף וחלבון ומנות להכנה מראש לכל השבוע.">
-<meta name="theme-color" content="#f4eee2">
+<meta name="theme-color" content="#1c0e0b">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -25,12 +25,25 @@
 --line:rgba(43,36,32,.12);--line2:rgba(43,36,32,.22);
 --acc:#b8362a;--acc-soft:#f6ddd6;--grn:#2e6a33;--tape:rgba(232,216,170,.88);--note:#fff2b3;
 --hand:"Playpen Sans Hebrew","Assistant",cursive;--text:"Assistant",Arial,sans-serif;
+--card:var(--sheet);--ph:#e9e1d1;--tm:var(--acc);--kc:#b26a12;--pr:var(--grn);
 --ease:cubic-bezier(.2,.7,.2,1);--tabs:64px;
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 ::selection{background:var(--note);color:var(--ink)}
-html{background:var(--paper);scrollbar-color:rgba(43,36,32,.28) var(--paper);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;scroll-padding-bottom:calc(var(--tabs) + 24px)}
+html{background:#1c0e0b;scrollbar-color:rgba(247,236,220,.3) #1c0e0b;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;scroll-padding-bottom:calc(var(--tabs) + 24px)}
 html:has(dialog[open]){overflow:hidden}
+html:has(body.open){background:var(--paper);scrollbar-color:rgba(43,36,32,.28) var(--paper)}
+/* list screens: dark kitchen table, the recipe photos as the backdrop */
+body:not(.open){color-scheme:dark;background:transparent;
+--paper:#1c0e0b;--sheet:#2a1612;--card:#2a1612;--ink:#f7ecdc;--ink2:#e6d5c1;--mut:#c9b19c;
+--line:rgba(247,236,220,.10);--line2:rgba(247,236,220,.24);--acc:#c8432c;--acc-soft:rgba(200,67,44,.24);
+--grn:#8fd18f;--ph:#3a201a;--tm:#ff8f6e;--kc:#ffb54d;--pr:#8fd18f;--note:#4a3418}
+body:not(.open) ::selection{background:#c8432c;color:#fff}
+#bgc{position:fixed;inset:-48px;z-index:-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px;padding:24px;pointer-events:none;overflow:hidden}
+#bgc img{width:100%;aspect-ratio:1;object-fit:cover;border:5px solid #efe2cc;border-radius:3px;box-shadow:0 10px 20px rgba(0,0,0,.5)}
+#bgc img:nth-child(3n){rotate:-4deg}#bgc img:nth-child(3n+1){rotate:3deg}#bgc img:nth-child(4n+2){rotate:-1.5deg;translate:0 10px}
+#bgc::after{content:"";position:fixed;inset:0;background:radial-gradient(110% 60% at 90% 108%,rgba(214,96,40,.42),transparent 62%),linear-gradient(rgba(28,12,9,.66),rgba(28,12,9,.84))}
+body.open #bgc{display:none}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--text);overflow-x:clip;padding-bottom:calc(var(--tabs) + var(--sb))}
 h1,h2,h3{margin:0;text-wrap:balance}
 img{display:block;max-width:100%}
@@ -67,18 +80,40 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 
 /* list */
 main{padding:16px 0 32px}
-.grid{display:flex;flex-direction:column;gap:10px}
-.sc{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;color:inherit;background:var(--sheet);padding:8px;border-radius:16px;box-shadow:0 1px 2px rgba(43,36,32,.08);transition:transform .12s var(--ease),box-shadow .2s var(--ease)}
-.sc:active{transform:scale(.98)}
-.ph{position:relative;aspect-ratio:1;overflow:hidden;background:#e9e1d1;border-radius:12px}
-.ph img{width:100%;height:100%;object-fit:cover}
-.noimg{background:#e9e1d1}
-.bd{display:flex;flex-direction:column;gap:6px;padding-inline-end:4px}
-.sc h3{font:600 17px/1.3 var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
-.meta b{font-weight:600;color:var(--ink)}
-.meta .tm b{color:var(--acc)}.meta .p b{color:var(--grn)}
-.hl,.sc .tags{display:none}
+.grid{display:block}
+.rows{display:grid;gap:12px}
+.sc{display:block;text-decoration:none;color:inherit;transition:transform .14s var(--ease)}
+.sc:active{transform:scale(.97)}
+.ph{position:relative;overflow:hidden;background:var(--ph);border-radius:16px}
+.ph img{width:100%;height:100%;object-fit:cover;transition:scale .5s var(--ease)}
+.noimg{background:var(--ph)}
+.sc h3{font:700 17px/1.25 var(--text);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pill{display:inline-block;font-size:13px;font-weight:600;line-height:1;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+.st3{display:flex;gap:18px;font-variant-numeric:tabular-nums}
+.st3 span{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:5px;align-items:center}
+.st3 svg{width:17px;height:17px;stroke-width:2}
+.st3 b{font-size:16px;font-weight:700;line-height:1.2;color:var(--ink)}
+.st3 small{grid-column:1/-1;font-size:12.5px;line-height:1.3;color:var(--mut)}
+.st3 .t svg{stroke:var(--tm)}.st3 .k svg{stroke:var(--kc)}.st3 .p svg{stroke:var(--pr)}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 16px 12px 12px;box-shadow:0 14px 28px -18px rgba(0,0,0,.8)}
+.rw .ph{aspect-ratio:1;border-radius:18px}
+.rw .bd{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.shelf{margin:0 calc(-1*max(4vw,16px)) 30px}
+.shh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(4vw,16px);margin-bottom:12px}
+.shh.in{padding:0;margin-top:6px}
+.shh h2{font:600 22px/1.2 var(--hand);color:var(--ink)}
+.shh button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--ink);display:grid;place-content:center;cursor:pointer;transition:transform .12s var(--ease)}
+.shh button:active{transform:scale(.92)}
+.shh svg{width:20px;height:20px}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(4vw,16px);padding:0 max(4vw,16px) 8px;scrollbar-width:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.pc{flex:none;width:min(60vw,232px);scroll-snap-align:start}
+.pc .ph{aspect-ratio:4/5;margin-bottom:10px;box-shadow:0 16px 30px -18px rgba(0,0,0,.85)}
+.pc .pill{position:absolute;top:10px;inset-inline-start:10px;background:rgba(24,10,8,.66);border-color:rgba(247,236,220,.3);color:#f7ecdc;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pc h3{font-size:16px;margin-bottom:8px}
+.pc .st3{gap:14px}
+.fv{top:8px;inset-inline-end:8px}
+.hl{display:none}
 .fv{position:absolute;top:6px;inset-inline-end:6px;width:24px;height:24px;border-radius:50%;background:rgba(255,253,248,.92);display:grid;place-content:center;color:var(--acc)}
 .fv svg{width:14px;height:14px;fill:currentColor;stroke:none}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -225,18 +260,17 @@ body.open .cookbar{display:flex;gap:10px;align-items:center}
 .cookbar #cook[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
 
 @media(hover:hover) and (pointer:fine){
- .sc:hover{box-shadow:0 1px 2px rgba(43,36,32,.12),0 14px 28px -12px rgba(43,36,32,.38)}
+ .sc:hover .ph img{scale:1.05}
+ .rw:hover{border-color:var(--line2)}
+ .shh button:hover{border-color:var(--ink2)}
  .chip:hover{border-color:var(--ink2)}
  .btn:hover,.fbtn:hover{border-color:var(--ink)}
  .tabs button:hover{color:var(--ink)}
 }
 @media(min-width:700px){
- .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px}
- .sc{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px 8px 0;border-radius:6px}
- .ph{aspect-ratio:4/3;border-radius:2px}
- .bd{padding:12px 6px 14px;gap:8px;flex:1}
- .hl{display:block;margin:0;font-size:15px;line-height:1.5;color:var(--ink2);flex:1}
- .sc .tags{display:flex}
+ .rows{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+ .pc{width:236px}
+ #bgc{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px}
  .ttl h1{font-size:34px}
 }
 @media(min-width:960px){
@@ -379,6 +413,23 @@ const ok=r=>{const T=tot(r);
  if(F.c.length&&!F.c.some(x=>x==="combo"?r.combo:r.cat===x))return false;
  if(F.t.length&&!F.t.some(x=>x==="20"?T<=20:x==="40"?T>20&&T<=40:T>40))return false;return true};
 const tags=r=>`<div class="tags">${r.mp?`<span class="tag combo">לקופסאות</span>`:""}${r.combo?`<span class="tag combo">${r.cat==="chicken"?"עוף":"חלבון"} + פחמימה</span>`:""}${r.m.map(x=>`<span class="tag">${M[x]}</span>`).join("")}</div>`;
+const IC={t:`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`,
+k:`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.6 3.6 5.5 5.6 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.5 1.3-4 2.6-5.2.3 1.7 1 2.6 2.1 3.1-.1-3.5-.2-6 .8-8.5z"/></svg>`,
+p:`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>`};
+const arrL=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`;
+const st3=r=>`<div class="st3"><span class="t">${IC.t}<b>${tot(r)}</b><small>דקות</small></span><span class="p">${IC.p}<b>${r.p}</b><small>ג' חלבון</small></span><span class="k">${IC.k}<b>${r.kcal}</b><small>קלוריות</small></span></div>`;
+const pillT=r=>r.mp?"לקופסאות":r.combo?(r.cat==="chicken"?"עוף + פחמימה":"חלבון + פחמימה"):r.cat==="sweet"?"קינוח":M[r.m[0]]||"";
+const pill=r=>pillT(r)?`<span class="pill">${esc(pillT(r))}</span>`:"";
+const fvb=r=>fav.has(r.id)?`<span class="fv" aria-label="במועדפים">${heart}</span>`:"";
+const rowC=r=>`<a class="sc rw" href="#${r.id}"><div class="bd">${pill(r)}<h3>${esc(r.n)}</h3>${st3(r)}</div><div class="ph">${img(r,1)}${fvb(r)}</div></a>`;
+const shC=r=>`<a class="sc pc" href="#${r.id}"><div class="ph">${img(r,1)}${pill(r)}${fvb(r)}</div><h3>${esc(r.n)}</h3>${st3(r)}</a>`;
+const SH=[
+ {t:"הכי הרבה חלבון",f:()=>true,s:"p",go:()=>{F.s="p"},all:1},
+ {t:"מהיר, עד 20 דקות",f:r=>tot(r)<=20,go:()=>{F.t=["20"]}},
+ {t:"לקופסאות לשבוע",f:r=>r.mp,go:()=>{F.v="mp"}},
+ {t:"חלבון + פחמימה",f:r=>r.combo,go:()=>{F.c=["combo"]}},
+ {t:"בנינג'ה",f:r=>r.m.includes("ninja"),go:()=>{F.m=["ninja"]}},
+ {t:"קינוחי חלבון",f:r=>r.cat==="sweet",go:()=>{F.c=["sweet"]}}];
 function list(){
  document.body.classList.toggle("shopv",F.v==="shop");if(F.v==="shop"){renderShop();return}
  const rs=R.filter(ok).sort(BY[F.s]||BY.time);
@@ -386,7 +437,10 @@ function list(){
  document.getElementById("count").textContent=!rs.length?"":rs.length===1?"מנה אחת":rs.length+" מנות";
  document.getElementById("fok").textContent=rs.length?"הצגת "+(rs.length===1?"מנה אחת":rs.length+" מנות"):"אין מנות מתאימות";
  const g=document.getElementById("grid");
- if(rs.length){g.innerHTML=rs.map(r=>`<a class="sc" href="#${r.id}"><div class="ph">${img(r,1)}${fav.has(r.id)?`<span class="fv" aria-label="במועדפים">${heart}</span>`:""}</div><div class="bd"><h3>${esc(r.n)}</h3><p class="hl">${esc(r.hl)}</p>${tags(r)}<div class="meta"><span class="tm"><b>${tot(r)}</b> דק'</span><span class="p"><b>${r.p} ג'</b> חלבון</span><span><b>${r.kcal}</b> קל'</span></div></div></a>`).join("");return}
+ const home=F.v==="all"&&!F.q&&!nAct();
+ if(rs.length){g.innerHTML=(home?SH.map((x,i)=>{const it=R.filter(x.f).sort(BY[x.s]||BY.time).slice(0,12);return it.length<3?"":`<section class="shelf" aria-label="${esc(x.t)}"><div class="shh"><h2>${esc(x.t)}</h2><button data-sh="${i}" aria-label="כל המנות: ${esc(x.t)}">${arrL}</button></div><div class="track">${it.map(shC).join("")}</div></section>`}).join("")+`<div class="shh in" id="allh"><h2>כל המתכונים</h2></div>`:"")+`<div class="rows">${rs.map(rowC).join("")}</div>`;
+  g.querySelectorAll("[data-sh]").forEach(b=>b.addEventListener("click",()=>{const x=SH[+b.dataset.sh];x.go();syncF();syncTabs();saveF();list();if(x.all){const h=document.getElementById("allh");if(h)window.scrollTo({top:h.getBoundingClientRect().top+scrollY-120,behavior:"smooth"})}else window.scrollTo(0,0)}));
+  return}
  const noFav=F.v==="fav"&&!fav.size;
  g.innerHTML=noFav?`<div class="empty">${heart}<p>עוד אין מועדפים</p><small>בתוך מתכון לוחצים על הלב למעלה, והוא יופיע כאן</small><button class="btn" data-go="all">לכל המתכונים</button></div>`:`<div class="empty"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><p>אין מנה שמתאימה</p><small>אפשר לנקות את החיפוש והמסננים</small><button class="btn" id="clr">ניקוי חיפוש ומסננים</button></div>`;
  const clr=document.getElementById("clr");if(clr)clr.addEventListener("click",clearAll);goBtn(g);
@@ -472,10 +526,12 @@ function route(){const id=location.hash.slice(1);const r=R.find(x=>x.id===id);
  const was=document.body.classList.contains("open");
  if(r&&!was){ly=window.scrollY;prevId=r.id}
  if(!r&&was&&wantLock){setCook(false);if(lock)lock.release()}
- document.body.classList.toggle("open",!!r);document.title=r?r.n+" | המתכונים שלי":"המתכונים שלי";
+ document.body.classList.toggle("open",!!r);document.querySelector('meta[name=theme-color]').content=r?"#f4eee2":"#1c0e0b";document.title=r?r.n+" | המתכונים שלי":"המתכונים שלי";
  if(r){detail(r);window.scrollTo(0,0);if(!was){const h=document.querySelector("#detail h2");h.tabIndex=-1;h.focus({preventScroll:true})}}
  else if(was){window.scrollTo(0,ly);const c=document.querySelector('a.sc[href="#'+prevId+'"]');if(c)c.focus({preventScroll:true})}}
 window.addEventListener("hashchange",route);
+{const bg=document.createElement("div");bg.id="bgc";bg.setAttribute("aria-hidden","true");const ok2=R.filter(r=>r.img),n=innerWidth<700?32:72;
+ bg.innerHTML=Array.from({length:n},(_,i)=>ok2[(i*7)%ok2.length]).map(r=>`<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async" fetchpriority="low" onerror="this.remove()">`).join("");document.body.prepend(bg)}
 syncF();syncTabs();saveShop();list();route();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
 }
