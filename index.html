@@ -185,9 +185,12 @@ dialog.fs::backdrop{background:rgba(43,36,32,.38);animation:fade .28s var(--ease
 .grp:last-child{border:0}
 .grp .lb{display:block;font-size:15px;font-weight:600;color:var(--ink2);margin-bottom:10px}
 .grp .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{flex:none;white-space:nowrap;cursor:pointer;background:var(--sheet);border:1.5px solid rgba(255,255,255,.34);border-radius:999px;padding:6px 14px;min-height:44px;color:var(--ink);font-size:16px;box-shadow:0 1px 0 rgba(43,36,32,.08);transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .1s var(--ease)}
-.chip:active{transform:scale(.96)}
-.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 1px 2px rgba(125,34,25,.35)}
+.chip{flex:none;white-space:nowrap;cursor:pointer;background:transparent;border:1.5px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 16px;min-height:44px;color:#c9c9c9;font-size:16px;font-weight:600;transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),box-shadow .18s var(--ease),transform .12s var(--ease)}
+.chip:active{transform:scale(.94)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:#ff6b4a;color:#fff;box-shadow:0 0 0 3px rgba(255,77,46,.28),0 6px 16px -6px rgba(255,77,46,.7);animation:pop .22s var(--ease)}
+.chip[data-v=all][aria-pressed=true],.chip[data-k=s][aria-pressed=true]{background:#fafafa;border-color:#fafafa;color:#0a0a0a;box-shadow:none}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.chip[aria-pressed=true]{animation:none}}
 .chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* recipe screen */
