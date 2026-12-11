@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>המתכונים שלי</title>
 <meta name="description" content="ספר מתכונים ביתי בעברית, בעיקר חזה עוף וחלבון ומנות להכנה מראש לכל השבוע.">
-<meta name="theme-color" content="#1c0e0b">
+<meta name="theme-color" content="#0a0a0a">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -30,19 +30,20 @@
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 ::selection{background:var(--note);color:var(--ink)}
-html{background:#120807;scrollbar-color:rgba(247,236,220,.3) #120807;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;scroll-padding-bottom:calc(var(--tabs) + 24px)}
+html{background:#0a0a0a;scrollbar-color:rgba(255,255,255,.28) #0a0a0a;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;scroll-padding-bottom:calc(var(--tabs) + 24px)}
 html:has(dialog[open]){overflow:hidden}
 html:has(body.open){background:var(--paper);scrollbar-color:rgba(43,36,32,.28) var(--paper)}
 /* list screens: dark kitchen table, the recipe photos as the backdrop */
 body:not(.open){color-scheme:dark;background:transparent;
---paper:#1c0e0b;--sheet:#2a1612;--card:#2a1612;--ink:#f7ecdc;--ink2:#e6d5c1;--mut:#c9b19c;
---line:rgba(247,236,220,.10);--line2:rgba(247,236,220,.24);--acc:#c8432c;--acc-soft:rgba(200,67,44,.24);
---grn:#8fd18f;--ph:#3a201a;--tm:#ff8f6e;--kc:#ffb54d;--pr:#8fd18f;--note:#4a3418}
-body:not(.open) ::selection{background:#c8432c;color:#fff}
-body:not(.open)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
- radial-gradient(90% 55% at 100% 100%,rgba(232,98,36,.55),transparent 70%),
- radial-gradient(70% 40% at 0% 0%,rgba(150,40,24,.28),transparent 70%),
- linear-gradient(170deg,#1a0d0a 0%,#120807 55%,#1f0d08 100%)}
+--paper:#0a0a0a;--sheet:#161616;--card:#161616;--ink:#fafafa;--ink2:#dedede;--mut:#a3a3a3;
+--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--acc:#de3519;--acc-soft:rgba(222,53,25,.22);
+--grn:#5ad19a;--ph:#1f1f1f;--tm:#ff6b4a;--kc:#ffb02e;--pr:#5ad19a;--note:#2a2a2a}
+body:not(.open) .ttl h1,body:not(.open) .shh h2,body:not(.open) .empty p{font-family:var(--text);font-weight:800;letter-spacing:-.01em}
+body:not(.open) .ttl h1{font-size:30px}
+body:not(.open) .tabs [aria-current=page]{color:#ff6b4a}
+body:not(.open) :focus-visible{outline-color:#ff6b4a}
+body:not(.open) ::selection{background:#ff4d2e;color:#0a0a0a}
+body:not(.open)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(80% 45% at 100% 100%,rgba(255,77,46,.30),transparent 70%),#0a0a0a}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--text);overflow-x:clip;padding-bottom:calc(var(--tabs) + var(--sb))}
 h1,h2,h3{margin:0;text-wrap:balance}
 img{display:block;max-width:100%}
@@ -524,7 +525,7 @@ function route(){const id=location.hash.slice(1);const r=R.find(x=>x.id===id);
  const was=document.body.classList.contains("open");
  if(r&&!was){ly=window.scrollY;prevId=r.id}
  if(!r&&was&&wantLock){setCook(false);if(lock)lock.release()}
- document.body.classList.toggle("open",!!r);document.querySelector('meta[name=theme-color]').content=r?"#f4eee2":"#1c0e0b";document.title=r?r.n+" | המתכונים שלי":"המתכונים שלי";
+ document.body.classList.toggle("open",!!r);document.querySelector('meta[name=theme-color]').content=r?"#f4eee2":"#0a0a0a";document.title=r?r.n+" | המתכונים שלי":"המתכונים שלי";
  if(r){detail(r);window.scrollTo(0,0);if(!was){const h=document.querySelector("#detail h2");h.tabIndex=-1;h.focus({preventScroll:true})}}
  else if(was){window.scrollTo(0,ly);const c=document.querySelector('a.sc[href="#'+prevId+'"]');if(c)c.focus({preventScroll:true})}}
 window.addEventListener("hashchange",route);
