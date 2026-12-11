@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ספר המתכונים שלי</title>
+<meta name="description" content="ספר מתכונים ביתי בעברית עם דגש על חזה עוף וחלבון: טנדרים פריכים, שניצל, עוף קוריאני, טריאקי, שווארמה, אורז מוקפץ, וגם תוספות פחמימה כמו אורז, קוסקוס, צ'יפס ותפוחי אדמה. מחפשים לפי שם או מצרך, מסננים לפי זמן, מקום הכנה וסוג מנה, וממיינים לפי זמן, חלבון או קלוריות.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: חם, ביתי, מהיר לבחירה, כמו תפריט של מטבח רחוב
+   IDEA: לוח תפריט עם כרטיסי מנה, וכל כרטיס נפתח לכרטיס מתכון
+   PICTURE: רשת הכרטיסים עם זמן גדול וערכים תזונתיים, היא הכלי עצמו
+   COLOUR and TYPE: אדום צ'ילי מוביל, צהוב שומשום להדגשה, ירוק ופחמימה בחום; Rubik + Assistant
+   LAYOUT: כותרת אדומה עם מסננים, רשת כרטיסים; תצוגת מתכון בעמודה ברורה */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15110f);--ink:light-dark(#1d1714,#f3ece6);--mut:light-dark(#6b5f58,#b7aaa1);
+--line:light-dark(#ece3dc,#2e2622);--card:light-dark(#fbf7f4,#1e1815);
+--red:light-dark(#b8321f,#e85a41);--org:light-dark(#d4601c,#f08a4b);--grn:light-dark(#2f7d36,#6cc06f);--brn:light-dark(#8a5a12,#e0a94a);--sun:light-dark(#f2b705,#f2c53d);
+--hl:light-dark(#fff4cc,#3a2f10);--hdr:light-dark(#b8321f,#8f2414)}
+::selection{background:var(--sun);color:#1d1714}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Arial,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--hdr);color:#fff}
+header h1{font-size:clamp(32px,6vw,50px);font-weight:800}
+header p{margin:8px 0 0;opacity:.92;max-width:62ch}
+.flt{margin-top:16px;display:grid;gap:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row .lb{font-size:14px;opacity:.85;width:4.5em;flex:none}
+.chip{font:700 15px Assistant,sans-serif;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 13px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:var(--hdr);border-color:#fff}
+.srch{margin-top:16px}
+.srch input{font:16px Assistant,sans-serif;width:100%;max-width:440px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff}
+.srch input::placeholder{color:rgba(255,255,255,.85)}
+.srch input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:focus-visible,a:focus-visible,label:focus-within,li:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.count{color:var(--mut);margin:0;font-size:15px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.sort{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mut)}
+.sort button{font:600 14px Assistant,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer}
+.sort button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{font:600 14px Assistant,sans-serif;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px}
+.sc h3{font-size:19px;color:var(--c)}
+.sc .hl{font-size:15px;color:var(--mut);flex:1}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.t{font-family:Rubik,sans-serif;font-weight:800;font-size:34px;line-height:1;white-space:nowrap;color:var(--c);font-variant-numeric:tabular-nums}
+.t small{font-size:14px;font-weight:500;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap;background:var(--bg)}
+.tag.combo{background:var(--sun);color:#1d1714;border-color:var(--sun);font-weight:700}
+.mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px dashed var(--line);padding-top:8px;margin-top:2px;text-align:center}
+.mac div{font-size:12px;color:var(--mut);line-height:1.2}
+.mac b{display:block;font:800 18px Rubik,sans-serif;color:var(--ink)}
+.mac .p b{color:var(--grn)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin-top:14px}
+#detail{display:none}
+body.open #detail{display:block}body.open #list{display:none}
+.back{font:700 16px Assistant,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;margin-bottom:16px}
+.dh h2{font-size:clamp(28px,4.5vw,40px);color:var(--c)}
+.dh .sub{color:var(--mut);margin:6px 0 8px;max-width:70ch}
+.times{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.times span{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:15px;white-space:nowrap}
+.times span b{font-family:Rubik,sans-serif}
+.times .tot{background:var(--c);color:#fff;border-color:var(--c)}
+.dmac{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0;align-items:stretch}
+.dmac div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center;font-size:13px;color:var(--mut)}
+.dmac b{display:block;font:800 24px Rubik,sans-serif;color:var(--ink)}
+.dmac .p b{color:var(--grn)}
+.dmac .sv{align-self:center;background:none;border:0;text-align:start;max-width:30ch}
+.ahead{margin-top:16px;background:var(--hl);border:2px solid var(--sun);border-radius:14px;padding:12px 16px}
+.ahead b{font-family:Rubik,sans-serif}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;margin-top:20px;align-items:start}
+h3.k{font-size:21px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.reset{font:600 14px Assistant,sans-serif;background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{border-bottom:1px dashed var(--line)}
+.ing .grp{font-weight:700;color:var(--c);padding:12px 0 4px;border:0;font-size:15px}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;min-height:44px}
+label.ck input{width:22px;height:22px;margin:3px 0 0;flex:none;accent-color:var(--c)}
+label.ck .q{font-weight:700;white-space:nowrap}
+.opt{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap}
+input:checked+span{text-decoration:line-through;opacity:.5}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:12px 52px 12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+ol.steps li::before{content:counter(s);position:absolute;right:0;top:12px;width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;font:800 18px/38px Rubik,sans-serif;text-align:center}
+ol.steps li.done{opacity:.45}
+ol.steps li.done::before{content:"";background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/22px no-repeat}
+ol.steps b.h{display:block;font-family:Rubik,sans-serif;font-size:17px;margin-bottom:2px}
+.key{background:var(--hl);border:1px solid color-mix(in srgb,var(--sun) 55%,transparent);border-radius:8px;padding:10px 12px;margin:8px 0 2px;font-size:16px}
+.key strong{color:var(--red)}
+.tip{font-size:15px;color:var(--mut);margin-top:10px}
+.tip b{color:var(--ink)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr);gap:18px}.row .lb{width:100%}}
+@media(prefers-reduced-motion:no-preference){.sc{transition:transform .15s}.sc:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>ספר המתכונים שלי</h1>
+<p>הרבה חלבון, בעיקר חזה עוף, ותוספות פחמימה פשוטות. בוחרים לפי זמן ומקום הכנה, ונכנסים למתכון.</p>
+<div class="srch"><input id="q" type="search" autocomplete="off" placeholder="חיפוש מנה או מצרך, למשל דבש או שום" aria-label="חיפוש מתכון לפי שם או מצרך"></div>
+<div class="flt" id="flt"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<section id="list">
+<div class="bar"><p class="count" id="count" aria-live="polite"></p><div class="sort" id="sort">מיון: <button data-s="time">הכי מהיר</button><button data-s="p">הכי הרבה חלבון</button><button data-s="kcal">הכי מעט קלוריות</button></div></div>
+<div class="grid" id="grid"></div>
+<p class="note">הערכים התזונתיים הם הערכה למנה אחת, לפי הכמויות במתכון, בלי תוספות אלא אם כתוב. מנות עוף מחושבות לפי בערך 200 גרם חזה לא מבושל למנה.</p>
+</section>
+<section id="detail"></section>
+</div></main>
+
+<script>
+{
+const M={pan:`מחבת`,ninja:`נינג'ה`,oven:`תנור`,deep:`שמן עמוק`,shallow:`שמן רדוד`,pot:`סיר`};
+const CAT={chicken:[`עוף`,`--red`],other:[`חלבון אחר`,`--org`],carb:[`פחמימות`,`--brn`]};
+const R=[
+{id:`tenders`,cat:`chicken`,m:[`deep`],n:`טנדרים פריכים בסגנון KFC`,hl:`השריה בחלב וציפוי כפול שיוצא מחוספס ופריך כמו בקנטאקי.`,prep:15,wait:15,cook:15,lvl:`בינונית`,kcal:540,p:52,c:27,serv:`3 מנות, 600 גרם חזה`,
+ahead:`השריה בחלב לפחות 15 דקות, ואם יש זמן עד שעה במקרר. העוף יוצא עסיסי יותר.`,
+ing:[[`להשריה`,[[`600 גרם`,`חזה עוף ברצועות ברוחב 2 ס"מ`],[`1 כוס`,`חלב`],[`1 כף`,`מיץ לימון`],[`1`,`ביצה`],[`1 כפית`,`מלח ו-1 כפית פפריקה`]]],
+[`לציפוי`,[[`1 כוס`,`קמח לבן`],[`חצי כוס`,`קורנפלור`],[`2 כפיות`,`פפריקה`],[`1 כפית`,`שום גבישי ו-1 כפית בצל גבישי`],[`1 כפית`,`מלח ו-1 כפית פלפל שחור`],[`חצי כפית`,`אבקת אפייה`,`רשות`]]],
+[`לטיגון`,[[`1 ליטר`,`שמן קנולה, עד גובה 4 ס"מ בסיר`]]]],
+st:[[`לחתוך`,`חותכים רצועות ברוחב 2 ס"מ. אם החזה עבה, קודם פורסים אותו לאורך לשתי שכבות. אם הוא כבר דק, חותכים רצועות כמו שהוא.`],
+[`להשרות`,`מערבבים חלב ולימון ומחכים 5 דקות שיחמיץ. מוסיפים ביצה, מלח ופפריקה, מכניסים את העוף ומשרים 15 דקות עד שעה במקרר.`],
+[`קמח מתובל`,`מערבבים בקערה רחבה קמח, קורנפלור ותבלינים. מזלפים 2 כפות מנוזל ההשריה לתוך הקמח ומשפשפים באצבעות עד שנוצרים פירורים קטנים. הפירורים האלה הם החספוס.`],
+[`ציפוי כפול`,``,[`נוזל, קמח, נוזל, קמח.`,`מוציאים רצועה מההשריה, מגלגלים בקמח, טובלים שוב רגע בנוזל וחוזרים לקמח. לוחצים חזק עם כף היד כדי שהציפוי ייתפס. מניחים על צלחת 5 דקות לפני הטיגון.`]],
+[`לחמם שמן`,`סיר רחב עם 4 ס"מ שמן על אש בינונית גבוהה, כ-170 מעלות. בדיקה: זורקים פירור קמח, והוא צריך לבעבע מיד ולעלות למעלה.`],
+[`לטגן`,`4 עד 5 רצועות בכל פעם, 5 עד 6 דקות, והופכים באמצע. רצועות דקות לוקחות 3 עד 4 דקות. מוכן כשזהוב כהה ובחיתוך הבשר לבן לגמרי.`],
+[`לייבש`,`מוציאים לרשת או לנייר סופג ומפזרים קצת מלח מיד.`]],
+tip:`<b>בנינג'ה במקום שמן עמוק:</b> אחרי הציפוי מרססים שמן משני הצדדים, 200 מעלות ל-12 דקות והופכים באמצע. פחות פריך, אבל קרוב.`},
+
+{id:`airtenders`,cat:`chicken`,m:[`ninja`],n:`טנדרים פריכים בנינג'ה`,hl:`שלוש קערות ו-12 דקות בסיר האוויר, בלי שמן עמוק ובלי בלגן.`,prep:10,cook:12,lvl:`קלה`,kcal:470,p:54,c:30,serv:`3 מנות, 600 גרם חזה`,
+ing:[[`לעוף`,[[`600 גרם`,`חזה עוף ברצועות`],[`1 כפית`,`פפריקה, חצי כפית שום גבישי, מלח ופלפל`]]],
+[`לציפוי`,[[`3 כפות`,`קורנפלור`],[`2`,`ביצים טרופות`],[`1 כוס`,`פירורי לחם או פנקו (או קורנפלקס מרוסק)`],[`תרסיס`,`שמן`]]]],
+st:[[`לחמם`,`מחממים את הנינג'ה ל-200 מעלות ל-3 דקות.`],
+[`לתבל`,`מייבשים את הרצועות בנייר סופג ומערבבים עם התבלינים.`],
+[`שלוש קערות`,``,[`קורנפלור, ביצה, פירורים.`,`קודם מגלגלים בקורנפלור יבש, אחר כך טובלים בביצה, ובסוף בפירורים ולוחצים. הקורנפלור הוא מה שגורם לביצה להיתפס.`]],
+[`לרסס`,`מסדרים בשכבה אחת בסל, בלי שייגעו אחד בשני, ומרססים שמן מלמעלה.`],
+[`לאפות`,`200 מעלות ל-10 עד 12 דקות. בדקה ה-6 הופכים ומרססים שוב. רצועות דקות: 8 דקות.`]],
+tip:`<b>רוטב מהיר:</b> 2 כפות דבש עם 2 כפות חרדל, או קטשופ עם קצת צ'ילי.`},
+
+{id:`korean`,cat:`chicken`,m:[`shallow`,`ninja`],n:`עוף קוריאני בגוצ'וג'אנג`,hl:`קוביות עוף פריכות ברוטב מתוק חריף ודביק.`,prep:15,wait:10,cook:20,lvl:`בינונית`,kcal:470,p:39,c:31,serv:`3 מנות, 500 גרם עוף, בלי אורז`,
+ing:[[`לעוף`,[[`500 גרם`,`חזה או פרגית, בקוביות של 3 ס"מ`],[`1 כף`,`רוטב סויה`],[`2 שיני`,`שום כתוש`],[`חצי כפית`,`מלח ומעט פלפל`],[`6 כפות`,`קורנפלור`],[`1 עד 2 ס"מ`,`שמן במחבת עמוקה`]]],
+[`לרוטב`,[[`2 כפות`,`גוצ'וג'אנג`],[`2 כפות`,`רוטב סויה`],[`2 כפות`,`דבש`],[`2 כפות`,`מים`],[`1 כפית`,`שמן שומשום`],[`3 שיני`,`שום קצוץ`],[`1 כפית`,`חומץ`,`רשות`]]],
+[`להגשה`,[[`1 כף`,`שומשום ובצל ירוק`,`רשות`]]]],
+st:[[`לייבש ולתבל`,`מייבשים את העוף, מערבבים עם סויה, שום, מלח ופלפל ומשאירים 10 דקות.`],
+[`רוטב`,`מערבבים בכוס את כל מצרכי הרוטב חוץ מהשום.`],
+[`ציפוי`,``,[`קורנפלור בלבד, בלי ביצה ובלי מים.`,`מפזרים את הקורנפלור ישר על העוף ומערבבים עד שכל קובייה מכוסה שכבה יבשה. מנערים עודפים ומחכים 3 עד 5 דקות, עד שהציפוי נראה קצת לח.`]],
+[`טיגון ראשון`,`1 עד 2 ס"מ שמן על אש בינונית גבוהה. מטגנים בשתי מנות 5 עד 6 דקות, הופכים באמצע. מוציאים לנייר.`],
+[`טיגון שני`,`אחרי 3 דקות מחזירים הכל לעוד 1 עד 2 דקות. זה הסוד של הפריכות.`],
+[`רוטב במחבת`,`במחבת נקייה, כפית שמן, שום 30 שניות, שופכים את הרוטב ומבעבעים 1 עד 2 דקות עד שמבריק.`],
+[`לערבב ולהגיש`,`מכבים את האש, מכניסים את העוף ומערבבים מהר. שומשום ובצל ירוק, ומגישים מיד.`]],
+tip:`<b>בנינג'ה:</b> אחרי הציפוי מרססים שמן, 200 מעלות ל-12 עד 15 דקות. <b>קיצור דרך לרוטב:</b> 5 עד 6 כפות רוטב עוף קוריאני מוכן.`},
+
+{id:`schnitzel`,cat:`chicken`,m:[`shallow`],n:`שניצל מחזה דק`,hl:`הקלאסיקה. מושלם לחזה שכבר חתוך דק, 3 דקות לכל צד.`,prep:10,cook:15,lvl:`קלה`,kcal:560,p:55,c:30,serv:`3 מנות, 600 גרם חזה`,
+ing:[[`לעוף`,[[`600 גרם`,`חזה עוף פרוס דק`],[`חצי כפית`,`מלח ופלפל`]]],
+[`לציפוי`,[[`חצי כוס`,`קמח או קורנפלור`],[`2`,`ביצים`],[`1 כפית`,`חרדל לתוך הביצים`,`רשות`],[`1.5 כוסות`,`פירורי לחם`],[`2 כפות`,`שומשום לפירורים`,`רשות`],[`1 ס"מ`,`שמן במחבת`]]]],
+st:[[`להכין את החזה`,`אם החזה עבה, פורסים אותו לרוחב לשניים ומשטחים בין שני ניילונים עם תחתית של סיר עד עובי 1 ס"מ. מתבלים במלח ופלפל.`],
+[`שלוש צלחות`,``,[`קמח, ביצה, פירורים.`,`מגלגלים בקמח ומנערים, טובלים בביצה טרופה, ובסוף לוחצים לתוך הפירורים משני הצדדים.`]],
+[`שמן`,`1 ס"מ שמן במחבת רחבה על אש בינונית גבוהה. מוכן כשפירור לחם מבעבע מיד.`],
+[`לטגן`,`2 עד 3 דקות מכל צד עד שזהוב. לא לצופף, 2 עד 3 שניצלים בכל פעם.`],
+[`להגיש`,`על נייר סופג, עם לימון.`]],
+tip:`<b>בנינג'ה:</b> מרססים שמן משני הצדדים, 200 מעלות ל-10 דקות והופכים באמצע.`},
+
+{id:`teriyaki`,cat:`chicken`,combo:1,m:[`pan`,`pot`],n:`עוף טריאקי על אורז`,hl:`ארוחה שלמה: עוף מבריק ברוטב טריאקי על אורז, ב-25 דקות.`,prep:5,cook:20,lvl:`קלה`,kcal:480,p:42,c:54,serv:`3 מנות, 500 גרם חזה, כולל כוס אורז מבושל`,
+ahead:`להתחיל מהאורז, הוא מתבשל לבד בזמן שמכינים את העוף.`,
+ing:[[`לעוף`,[[`500 גרם`,`חזה עוף בקוביות או רצועות דקות`],[`1 כף`,`קורנפלור וקורט מלח`],[`1 כף`,`שמן`],[`2 שיני`,`שום קצוץ`]]],
+[`לרוטב`,[[`5 כפות`,`רוטב טריאקי`],[`2 כפות`,`מים`],[`1 כף`,`דבש`,`רשות`]]],
+[`להגשה`,[[`1 מתכון`,`אורז לבן (במתכונים)`],[`1 כף`,`שומשום ובצל ירוק`,`רשות`]]]],
+st:[[`אורז`,`מתחילים את האורז הלבן.`],
+[`ציפוי דק`,``,[`קורנפלור בלבד, בלי ביצה.`,`מפזרים כף קורנפלור וקורט מלח על העוף ומערבבים לשכבה דקה. זה שומר אותו עסיסי ועוזר לרוטב להיתפס.`]],
+[`לצרוב`,`כף שמן במחבת על אש גבוהה. מניחים את העוף בשכבה אחת ולא נוגעים 3 דקות, הופכים ועוד 2 עד 3 דקות.`],
+[`רוטב`,`מוסיפים שום ל-30 שניות, ואז טריאקי, מים ודבש. מבעבעים 1 עד 2 דקות עד שהרוטב מסמיך ומבריק.`],
+[`להגיש`,`על האורז, עם שומשום ובצל ירוק.`]]},
+
+{id:`lemon`,cat:`chicken`,m:[`pan`],n:`חזה עוף בלימון ושום`,hl:`הכי מהיר והכי רזה: 15 דקות במחבת, הרבה חלבון וכמעט בלי פחמימות.`,prep:5,cook:12,lvl:`קלה`,kcal:350,p:46,c:3,serv:`3 מנות, 600 גרם חזה דק`,
+ing:[[`לעוף`,[[`600 גרם`,`חזה עוף דק`],[`1 כפית`,`פפריקה, חצי כפית מלח ופלפל`],[`2 כפות`,`שמן זית`]]],
+[`לרוטב`,[[`4 שיני`,`שום פרוס`],[`1 כף`,`חמאה`],[`חצי`,`לימון, סחוט`],[`3 כפות`,`מים`],[`חופן`,`פטרוזיליה קצוצה`,`רשות`]]]],
+st:[[`לתבל`,`מייבשים את החזה ומתבלים משני הצדדים בפפריקה, מלח ופלפל.`],
+[`לצרוב`,`שמן זית במחבת על אש בינונית גבוהה. 3 עד 4 דקות מכל צד עד שזהוב. מוציאים לצלחת.`],
+[`רוטב`,`מנמיכים לבינונית, מוסיפים חמאה ושום לדקה. מוסיפים לימון ומים ומגרדים את התחתית.`],
+[`לאחד`,`מחזירים את העוף לדקה ומצפים ברוטב. פטרוזיליה מעל.`]],
+tip:`<b>חזה עבה?</b> אחרי הצריבה מכסים ומבשלים 5 דקות על אש נמוכה. מוכן כשבחיתוך הבשר לבן ולא ורוד.`},
+
+{id:`shawarma`,cat:`chicken`,m:[`ninja`,`oven`],n:`שווארמה עוף`,hl:`תבלינים של שווארמה ברצועות דקות. לפיתה, לאורז או לסלט.`,prep:10,cook:14,lvl:`קלה`,kcal:320,p:47,c:5,serv:`3 מנות, 600 גרם חזה, בלי פיתה`,
+ahead:`אם יש זמן, להשאיר את העוף בתבלינים 15 דקות או יותר במקרר.`,
+ing:[[`לעוף`,[[`600 גרם`,`חזה עוף ברצועות דקות`],[`1`,`בצל פרוס דק`],[`2 כפות`,`שמן`],[`חצי`,`לימון, סחוט`]]],
+[`תבלינים`,[[`1 כפית`,`כמון`],[`1 כפית`,`פפריקה`],[`חצי כפית`,`כורכום`],[`1 כפית`,`שום גבישי`],[`1 כפית`,`מלח וקצת פלפל`],[`קורט`,`קינמון או בהרט`,`רשות`]]]],
+st:[[`לערבב`,`מערבבים בקערה עוף, בצל, שמן, לימון וכל התבלינים עד שהכל צהוב ומצופה.`],
+[`בנינג'ה`,`200 מעלות ל-12 עד 14 דקות. מנערים את הסל פעמיים.`],
+[`או בתנור`,`220 מעלות, בשכבה אחת על תבנית עם נייר אפייה, 15 עד 18 דקות. 2 דקות אחרונות על גריל עליון לשוליים שחומים.`],
+[`להגיש`,`בפיתה עם טחינה וסלט, או על אורז.`]]},
+
+{id:`friedrice`,cat:`chicken`,combo:1,m:[`pan`],n:`אורז מוקפץ עם עוף`,hl:`כל הארוחה במחבת אחת, הכי טוב עם אורז מאתמול.`,prep:10,cook:12,lvl:`קלה`,kcal:570,p:41,c:55,serv:`3 מנות, 400 גרם חזה ו-3 כוסות אורז מבושל`,
+ahead:`צריך אורז מבושל וקר, הכי טוב מאתמול. אורז טרי וחם יוצא דביק.`,
+ing:[[`עיקר`,[[`3 כוסות`,`אורז מבושל וקר`],[`400 גרם`,`חזה עוף בקוביות קטנות`],[`3`,`ביצים`],[`1 כוס`,`ירקות קפואים (אפונה וגזר)`,`רשות`],[`3`,`בצל ירוק קצוץ`],[`3 שיני`,`שום קצוץ`],[`2 כפות`,`שמן`]]],
+[`לרוטב`,[[`2 כפות`,`רוטב סויה`],[`1 כף`,`רוטב צדפות`],[`1 כפית`,`שמן שומשום`]]]],
+st:[[`רוטב`,`מערבבים בכוס סויה ורוטב צדפות.`],
+[`עוף`,`כף שמן על אש גבוהה, העוף 4 עד 5 דקות עד שמבושל. מוציאים.`],
+[`ביצים`,`טורפים את הביצים ישר במחבת, מערבבים עד שנקרשות ומוציאים.`],
+[`ירקות`,`כף שמן, שום וירקות לשתי דקות.`],
+[`אורז`,``,[`אש גבוהה ולא לערבב כל הזמן.`,`מוסיפים את האורז, מפרקים גושים ולוחצים אותו לתחתית. משאירים 30 שניות, מערבבים, ושוב. 3 דקות בסך הכל.`]],
+[`לאחד`,`שופכים את הרוטב, מחזירים עוף וביצים, 1 עד 2 דקות. כיבוי, שמן שומשום ובצל ירוק.`]],
+tip:`<b>אין אורז מאתמול?</b> מבשלים אורז, פורסים על מגש ומכניסים לפריזר ל-15 דקות.`},
+
+{id:`honeymustard`,cat:`chicken`,m:[`ninja`,`oven`],n:`עוף דבש חרדל בנינג'ה`,hl:`קוביות עוף מתקתקות ושחומות בלי לעמוד ליד המחבת.`,prep:5,cook:14,lvl:`קלה`,kcal:320,p:46,c:13,serv:`3 מנות, 600 גרם חזה`,
+ing:[[`לעוף`,[[`600 גרם`,`חזה עוף בקוביות של 3 ס"מ`],[`1 כפית`,`פפריקה, מלח ופלפל`]]],
+[`לרוטב`,[[`2 כפות`,`דבש`],[`2 כפות`,`חרדל`],[`1 כף`,`רוטב סויה`],[`1 כף`,`שמן`],[`2 שיני`,`שום כתוש`]]]],
+st:[[`רוטב`,`מערבבים את כל מצרכי הרוטב ושומרים 2 כפות בצד.`],
+[`לערבב`,`מערבבים את העוף עם התבלינים ושאר הרוטב.`],
+[`לאפות`,`נינג'ה על 200 מעלות ל-12 עד 14 דקות, מנערים באמצע. בתנור: 220 מעלות 18 עד 20 דקות.`],
+[`לסיים`,`מערבבים עם 2 הכפות ששמרתם, ומגישים.`]]},
+
+{id:`traybake`,cat:`chicken`,combo:1,m:[`oven`],n:`עוף ותפוחי אדמה בתבנית אחת`,hl:`ארוחה שלמה בתנור: עוף ותפוחי אדמה זהובים, וכמעט אפס כלים.`,prep:15,cook:40,lvl:`קלה`,kcal:550,p:51,c:46,serv:`3 מנות, 600 גרם חזה ו-750 גרם תפוחי אדמה`,
+ing:[[`עיקר`,[[`600 גרם`,`חזה עוף בקוביות גדולות של 4 ס"מ`],[`750 גרם`,`תפוחי אדמה בקוביות של 2.5 ס"מ`],[`1`,`בצל ברבעים`],[`3 כפות`,`שמן זית`]]],
+[`תבלינים`,[[`2 כפיות`,`פפריקה`],[`1 כפית`,`שום גבישי`],[`1 כפית`,`אורגנו או טימין`],[`1.5 כפית`,`מלח ופלפל`],[`חצי`,`לימון להגשה`,`רשות`]]]],
+st:[[`לחמם`,`תנור ל-220 מעלות.`],
+[`תפוחי אדמה קודם`,``,[`תפוחי האדמה נכנסים לבד, 20 דקות לפני העוף.`,`אחרת העוף מתייבש עד שתפוחי האדמה רכים. מערבבים אותם עם הבצל, חצי מהשמן וחצי מהתבלינים, ומפזרים בשכבה אחת בתבנית.`]],
+[`עוף`,`בזמן הזה מערבבים את העוף עם שאר השמן והתבלינים.`],
+[`לאחד`,`אחרי 20 דקות מוציאים, הופכים את תפוחי האדמה ומוסיפים את העוף ביניהם. עוד 18 עד 20 דקות.`],
+[`לבדוק`,`תפוחי אדמה רכים במזלג, עוף לבן בחיתוך. לימון מעל.`]]},
+
+{id:`shrimp`,cat:`other`,m:[`pan`],n:`שרימפס חמוץ מתוק`,hl:`הקפצה מהירה על אש גבוהה, עם פלפל, בצל ואננס.`,prep:15,cook:10,lvl:`קלה`,kcal:310,p:28,c:26,serv:`3 מנות, 400 גרם שרימפס, בלי אורז`,
+ahead:`שרימפס קפוא: במסננת מתחת למים קרים זורמים 15 עד 20 דקות, ואז לייבש היטב.`,
+ing:[[`לשרימפס`,[[`400 גרם`,`שרימפס מקולף, מופשר ומיובש`],[`1 כף`,`קורנפלור וקורט מלח`]]],
+[`לירקות`,[[`1`,`פלפל בריבועים`],[`1`,`בצל ברבעים`],[`2 שיני`,`שום`],[`1 כוס`,`אננס`,`רשות`],[`2 כפות`,`שמן`]]],
+[`לרוטב`,[[`4 עד 5 כפות`,`רוטב חמוץ מתוק`],[`1 כף`,`רוטב סויה`],[`2 כפות`,`מים`]]]],
+st:[[`ציפוי דק`,``,[`קורנפלור בלבד, בלי ביצה.`,`כף קורנפלור וקורט מלח, מערבבים לשכבה דקה.`]],
+[`להכין הכל`,`חותכים ירקות ומערבבים את הרוטב בכוס.`],
+[`שרימפס`,`כף שמן על אש גבוהה, שרימפס בשכבה אחת, דקה מכל צד עד שוורודים. מוציאים.`],
+[`ירקות`,`עוד כף שמן, בצל ופלפל 2 עד 3 דקות, שום 30 שניות, אננס דקה.`],
+[`לאחד`,`רוטב, 30 שניות בעבוע, מחזירים שרימפס לדקה אחת בלבד.`]],
+tip:`<b>צורת C</b> היא המטרה. צורת O סגורה אומרת שהשרימפס התבשלו יותר מדי.`},
+
+{id:`krapow`,cat:`other`,combo:1,m:[`pan`,`pot`],n:`פאד קראפאו: בשר טחון תאילנדי`,hl:`בשר טחון עם שום, צ'ילי ובזיליקום, על אורז עם ביצת עין פריכה.`,prep:5,cook:15,lvl:`הכי קלה`,kcal:680,p:35,c:50,serv:`3 מנות, 400 גרם בקר, כולל אורז וביצה`,
+ahead:`בשר טחון קפוא: שקית שטוחה במים קרים בערך שעה. להתחיל את האורז ראשון.`,
+ing:[[`לבשר`,[[`400 גרם`,`בשר טחון (בקר, או עוף לגרסה רזה יותר)`],[`4 שיני`,`שום קצוץ`],[`1 עד 2`,`צ'ילי קצוץ`],[`1 כף`,`שמן`],[`חופן`,`בזיליקום`,`רשות`]]],
+[`לרוטב`,[[`1 כף`,`רוטב צדפות`],[`1 כף`,`רוטב סויה`],[`1 כפית`,`רוטב דגים`],[`1 כפית`,`סוכר`],[`2 כפות`,`מים`]]],
+[`להגשה`,[[`2 עד 3`,`ביצים`],[`2 כפות`,`שמן לביצים`],[`1 מתכון`,`אורז לבן`]]]],
+st:[[`רוטב`,`מערבבים בכוס את כל מצרכי הרוטב.`],
+[`שום וצ'ילי`,`שמן על אש גבוהה, שום וצ'ילי 30 שניות.`],
+[`בשר`,`מוסיפים בשר, מפוררים ומבשלים 5 עד 6 דקות עד שהנוזלים מתאדים ומשחים.`],
+[`רוטב ובזיליקום`,`שופכים רוטב לדקה עד שתיים. מכבים ומוסיפים בזיליקום.`],
+[`ביצת עין`,``,[`הרבה שמן חם.`,`2 כפות שמן במחבת קטנה, שוברים ביצה ומזלפים שמן על הלבן 1 עד 2 דקות. שוליים פריכים, חלמון נוזלי.`]],
+[`להגיש`,`אורז, בשר, ביצה מעל.`]],
+tip:`<b>יותר חלבון ופחות קלוריות:</b> עם עוף טחון יוצא בערך 560 קלוריות ו-38 גרם חלבון למנה.`},
+
+{id:`rice`,cat:`carb`,m:[`pot`],n:`אורז לבן`,hl:`הבסיס לכל המנות האסייתיות. 12 דקות על האש ו-10 מנוחה.`,prep:5,cook:22,lvl:`קלה`,kcal:330,p:6,c:73,serv:`3 מנות, 1.5 כוסות אורז לא מבושל`,
+ing:[[`מצרכים`,[[`1.5 כוסות`,`אורז יסמין או אורז לבן`],[`2 כוסות`,`מים`],[`קורט`,`מלח`]]]],
+st:[[`לשטוף`,`שוטפים 2 עד 3 פעמים עד שהמים כמעט שקופים.`],
+[`להרתיח`,`בסיר עם המים והמלח, מביאים לרתיחה.`],
+[`לבשל מכוסה`,``,[`לא לפתוח את המכסה.`,`אש הכי קטנה, מכסה, 12 דקות.`]],
+[`מנוחה`,`מכבים ומשאירים מכוסה 10 דקות. מפרידים במזלג.`]]},
+
+{id:`couscous`,cat:`carb`,m:[`pot`],n:`קוסקוס מהיר`,hl:`10 דקות, בלי לבשל בכלל. רק מים רותחים ומכסה.`,prep:2,cook:8,lvl:`הכי קלה`,kcal:360,p:11,c:67,serv:`3 מנות, 1.5 כוסות קוסקוס`,
+ing:[[`מצרכים`,[[`1.5 כוסות`,`קוסקוס`],[`1.5 כוסות`,`מים רותחים או ציר עוף`],[`1 כף`,`שמן זית או חמאה`],[`חצי כפית`,`מלח`],[`חופן`,`פטרוזיליה ולימון`,`רשות`]]]],
+st:[[`להרתיח`,`מרתיחים מים עם מלח ושמן.`],
+[`לכסות`,``,[`יחס 1 ל-1 בנפח.`,`שופכים את המים הרותחים על הקוסקוס בסיר או קערה, מערבבים פעם אחת ומכסים 5 דקות.`]],
+[`לפורר`,`מפרידים במזלג. פטרוזיליה ולימון אם רוצים.`]],
+tip:`<b>יותר חלבון:</b> להכין עם ציר עוף ולהוסיף כוס חומוס מבושל, או לערבב פנימה קוביות עוף מוכנות.`},
+
+{id:`fries`,cat:`carb`,m:[`ninja`],n:`צ'יפס בנינג'ה`,hl:`צ'יפס אמיתי מתפוחי אדמה טריים, פריך עם כף אחת של שמן.`,prep:10,wait:15,cook:20,lvl:`קלה`,kcal:280,p:5,c:48,serv:`3 מנות, 800 גרם תפוחי אדמה`,
+ahead:`השריה במים קרים 15 עד 30 דקות מוציאה עמילן ונותנת צ'יפס פריך יותר. אפשר לדלג.`,
+ing:[[`מצרכים`,[[`4`,`תפוחי אדמה בינוניים (800 גרם)`],[`1.5 כפות`,`שמן`],[`1 כף`,`קורנפלור`],[`1 כפית`,`מלח`],[`חצי כפית`,`פפריקה`,`רשות`]]]],
+st:[[`לחתוך`,`מקלות בעובי 1 ס"מ, עם או בלי קליפה.`],
+[`להשרות`,`במים קרים 15 עד 30 דקות.`],
+[`לייבש וקורנפלור`,``,[`יבש לגמרי, ואז קורנפלור.`,`מייבשים היטב במגבת. מערבבים עם שמן, ואז מפזרים קורנפלור ומלח ומערבבים. זה מה שנותן את הקרום.`]],
+[`לאפות`,`200 מעלות ל-18 עד 22 דקות, מנערים כל 6 דקות. לא למלא את הסל יותר מחצי, אם צריך בשתי מנות.`]],
+tip:`<b>בשמן עמוק:</b> טיגון ראשון על 160 מעלות ל-5 דקות, מנוחה 10 דקות, ואז 190 מעלות ל-2 עד 3 דקות עד שזהוב.`},
+
+{id:`potatoes`,cat:`carb`,m:[`oven`],n:`תפוחי אדמה צלויים בתנור`,hl:`פריכים מבחוץ ורכים מבפנים, עם שום ופפריקה.`,prep:10,cook:40,lvl:`קלה`,kcal:330,p:5,c:46,serv:`3 מנות, 800 גרם תפוחי אדמה`,
+ing:[[`מצרכים`,[[`800 גרם`,`תפוחי אדמה בקוביות של 3 ס"מ`],[`3 כפות`,`שמן זית`],[`1 כפית`,`מלח ו-1 כפית פפריקה`],[`4 שיני`,`שום שלמות`],[`ענף`,`רוזמרין`,`רשות`]]]],
+st:[[`לחמם עם תבנית`,`תנור ל-220 מעלות עם התבנית בפנים.`],
+[`לערבב`,`מערבבים תפוחי אדמה עם שמן, מלח, פפריקה ושום.`],
+[`לפזר`,``,[`תבנית חמה ושכבה אחת.`,`מפזרים על התבנית החמה עם צד החיתוך למטה, בלי לצופף. ככה הם נצלים ולא מתאדים.`]],
+[`לצלות`,`20 דקות, הופכים, ועוד 15 עד 20 דקות עד שזהובים.`]]}
+];
+const tot=r=>r.prep+(r.wait||0)+r.cook;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={};try{st=JSON.parse(localStorage.getItem("recipes-v2")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("recipes-v2",JSON.stringify(st))}catch(e){}};
+const F={m:"all",c:"all",t:"all",s:"time",q:""};
+try{const sv=JSON.parse(localStorage.getItem("recipes-filters")||"{}");["m","c","t","s"].forEach(k=>{if(typeof sv[k]==="string")F[k]=sv[k]})}catch(e){}
+const saveF=()=>{try{localStorage.setItem("recipes-filters",JSON.stringify({m:F.m,c:F.c,t:F.t,s:F.s}))}catch(e){}};
+const norm=s=>String(s).toLowerCase().trim();
+const HAY={};R.forEach(r=>{HAY[r.id]=norm([r.n,r.hl,...r.ing.flatMap(g=>g[1].map(i=>i[1]))].join(" "))});
+const BY={time:(a,b)=>tot(a)-tot(b),p:(a,b)=>b.p-a.p||tot(a)-tot(b),kcal:(a,b)=>a.kcal-b.kcal||tot(a)-tot(b)};
+const groups=[[`m`,`איפה`,[[`all`,`הכל`],...Object.entries(M)]],[`c`,`סוג`,[[`all`,`הכל`],[`chicken`,`עוף`],[`combo`,`חלבון + פחמימה`],[`other`,`חלבון אחר`],[`carb`,`פחמימות`]]],[`t`,`זמן`,[[`all`,`הכל`],[`20`,`עד 20 דק'`],[`40`,`20 עד 40`],[`99`,`מעל 40`]]]];
+const flt=document.getElementById("flt");
+flt.innerHTML=groups.map(([k,l,o])=>`<div class="row"><span class="lb">${l}</span>${o.map(([v,t])=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${F[k]===v}">${esc(t)}</button>`).join("")}</div>`).join("");
+flt.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;F[b.dataset.k]=b.dataset.v;flt.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.setAttribute("aria-pressed",x===b));saveF();list()});
+const sortEl=document.getElementById("sort");
+const syncSort=()=>sortEl.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s===F.s));
+syncSort();
+sortEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;F.s=b.dataset.s;syncSort();saveF();list()});
+const qEl=document.getElementById("q");
+qEl.addEventListener("input",()=>{F.q=norm(qEl.value);list()});
+const clearAll=()=>{F.m=F.c=F.t="all";F.q="";qEl.value="";flt.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v==="all"));saveF();list()};
+const ok=r=>{const T=tot(r);
+ if(F.q&&!HAY[r.id].includes(F.q))return false;
+ if(F.m!=="all"&&!r.m.includes(F.m))return false;
+ if(F.c==="combo"){if(!r.combo)return false}else if(F.c!=="all"&&r.cat!==F.c)return false;
+ if(F.t==="20"&&T>20)return false;if(F.t==="40"&&(T<=20||T>40))return false;if(F.t==="99"&&T<=40)return false;return true};
+const tags=r=>`<div class="tags">${r.combo?`<span class="tag combo">${r.cat==="chicken"?"עוף":"חלבון"} + פחמימה</span>`:""}${r.m.map(x=>`<span class="tag">${M[x]}</span>`).join("")}</div>`;
+function list(){
+ const rs=R.filter(ok).sort(BY[F.s]||BY.time);
+ document.getElementById("count").textContent=rs.length===1?"מנה אחת":rs.length+" מנות";
+ document.getElementById("grid").innerHTML=rs.length?rs.map(r=>`<a class="sc" href="#${r.id}" style="--c:var(${CAT[r.cat][1]})"><div class="top"><h3>${esc(r.n)}</h3><div class="t">${tot(r)} <small>דק'</small></div></div><div class="hl">${esc(r.hl)}</div>${tags(r)}<div class="mac"><div><b>${r.kcal}</b>קלוריות</div><div class="p"><b>${r.p} ג'</b>חלבון</div><div><b>${r.c} ג'</b>פחמימות</div></div></a>`).join(""):`<div class="empty"><p>אין מנה שמתאימה לחיפוש ולמסננים.</p><button class="reset" id="clr">נקה חיפוש ומסננים</button></div>`;
+ const clr=document.getElementById("clr");if(clr)clr.addEventListener("click",clearAll);
+}
+function detail(r){
+ const d=document.getElementById("detail");d.style.setProperty("--c",`var(${CAT[r.cat][1]})`);
+ let n=0;
+ const ing=r.ing.map(([g,items])=>`<li class="grp">${esc(g)}</li>`+items.map(([q,t,o])=>{const id=r.id+"-i"+(n++);return `<li><label class="ck"><input type="checkbox" data-id="${id}"${st[id]?" checked":""}><span><span class="q">${esc(q)}</span> ${esc(t)}${o?` <span class="opt">${esc(o)}</span>`:""}</span></label></li>`}).join("")).join("");
+ const steps=r.st.map(([h,t,k],i)=>{const id=r.id+"-s"+i;return `<li tabindex="0" role="checkbox" data-id="${id}" class="${st[id]?"done":""}" aria-checked="${!!st[id]}"><b class="h">${esc(h)}</b>${esc(t)}${k?`<div class="key"><strong>${esc(k[0])}</strong> ${esc(k[1])}</div>`:""}</li>`}).join("");
+ d.innerHTML=`<button class="back" id="back">חזרה לכל המתכונים</button>
+<div class="dh"><h2>${esc(r.n)}</h2><p class="sub">${esc(r.hl)}</p>${tags(r)}
+<div class="times"><span>הכנה <b>${r.prep} דק'</b></span>${r.wait?`<span>המתנה <b>${r.wait} דק'</b></span>`:""}<span>בישול <b>${r.cook} דק'</b></span><span class="tot">סה"כ <b>${tot(r)} דק'</b></span><span>רמה: <b>${esc(r.lvl)}</b></span></div>
+<div class="dmac"><div><b>${r.kcal}</b>קלוריות</div><div class="p"><b>${r.p} ג'</b>חלבון</div><div><b>${r.c} ג'</b>פחמימות</div><div class="sv">למנה, מתוך ${esc(r.serv)}. הערכה.</div></div>
+${r.ahead?`<div class="ahead"><b>מראש:</b> ${esc(r.ahead)}</div>`:""}</div>
+<div class="cols"><div><h3 class="k">מצרכים<button class="reset" id="reset">נקה סימונים</button></h3><ul class="ing">${ing}</ul></div>
+<div><h3 class="k">הוראות<span class="prog" id="prog"></span></h3><ol class="steps">${steps}</ol>${r.tip?`<p class="tip">${r.tip}</p>`:""}</div></div>`;
+ const prog=()=>{const k=d.querySelectorAll("ol.steps li.done").length;d.querySelector("#prog").textContent=k?k+" מתוך "+r.st.length+" שלבים":""};prog();
+ d.querySelectorAll("input[data-id]").forEach(c=>c.addEventListener("change",()=>{st[c.dataset.id]=c.checked;save()}));
+ d.querySelectorAll("ol.steps li").forEach(li=>{const tog=()=>{const v=!st[li.dataset.id];st[li.dataset.id]=v;li.classList.toggle("done",v);li.setAttribute("aria-checked",v);save();prog()};li.addEventListener("click",tog);li.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();tog()}})});
+ d.querySelector("#reset").addEventListener("click",()=>{Object.keys(st).forEach(k=>{if(k.startsWith(r.id+"-"))delete st[k]});save();detail(r)});
+ d.querySelector("#back").addEventListener("click",()=>{location.hash="list"});
+}
+let ly=0;
+function route(){const id=location.hash.slice(1);const r=R.find(x=>x.id===id);
+ const was=document.body.classList.contains("open");if(r&&!was)ly=window.scrollY;
+ document.body.classList.toggle("open",!!r);document.title=r?r.n+" | ספר המתכונים שלי":"ספר המתכונים שלי";
+ if(r){detail(r);window.scrollTo(0,0)}else if(was){window.scrollTo(0,ly)}}
+window.addEventListener("hashchange",route);
+list();route();
+}
+</script>
+</body>
+</html>
