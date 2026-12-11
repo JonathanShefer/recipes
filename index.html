@@ -216,7 +216,7 @@ const saveF=()=>{try{localStorage.setItem("recipes-filters",JSON.stringify({m:F.
 const norm=s=>String(s).toLowerCase().trim();
 const HAY={};R.forEach(r=>{HAY[r.id]=norm([r.n,r.hl,...r.ing.flatMap(g=>g[1].map(i=>i[1]))].join(" "))});
 const BY={time:(a,b)=>tot(a)-tot(b),p:(a,b)=>b.p-a.p||tot(a)-tot(b),kcal:(a,b)=>a.kcal-b.kcal||tot(a)-tot(b)};
-const groups=[[`t`,`זמן`,[[`all`,`הכל`],[`20`,`עד 20 דק'`],[`40`,`20 עד 40`],[`99`,`מעל 40`]]],[`m`,`איפה`,[[`all`,`הכל`],...Object.entries(M)]],[`c`,`סוג`,[[`all`,`הכל`],[`chicken`,`עוף`],[`combo`,`חלבון + פחמימה`],[`other`,`חלבון אחר`],[`carb`,`פחמימות`],[`sweet`,`קינוחי חלבון`]]]];
+const groups=[[`t`,`זמן`,[[`all`,`הכל`],[`20`,`עד 20 דק'`],[`40`,`20 עד 40`],[`99`,`מעל 40`]]],[`m`,`איפה`,[[`all`,`הכל`],...Object.entries(M)]],[`c`,`סוג`,[[`all`,`הכל`],[`chicken`,`עוף`],[`mp`,`לקופסאות לשבוע`],[`combo`,`חלבון + פחמימה`],[`other`,`חלבון אחר`],[`carb`,`פחמימות`],[`sweet`,`קינוחי חלבון`]]]];
 const pressed=(k,v)=>v==="all"?F[k].length===0:F[k].includes(v);
 const syncF=()=>flt.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",pressed(x.dataset.k,x.dataset.v)));
 const flt=document.getElementById("flt");
@@ -232,9 +232,9 @@ const clearAll=()=>{F.m=[];F.c=[];F.t=[];F.q="";qEl.value="";syncF();saveF();lis
 const ok=r=>{const T=tot(r);
  if(F.q&&!HAY[r.id].includes(F.q))return false;
  if(F.m.length&&!F.m.some(x=>r.m.includes(x)))return false;
- if(F.c.length&&!F.c.some(x=>x==="combo"?r.combo:r.cat===x))return false;
+ if(F.c.length&&!F.c.some(x=>x==="combo"?r.combo:x==="mp"?r.mp:r.cat===x))return false;
  if(F.t.length&&!F.t.some(x=>x==="20"?T<=20:x==="40"?T>20&&T<=40:T>40))return false;return true};
-const tags=r=>`<div class="tags">${r.combo?`<span class="tag combo">${r.cat==="chicken"?"עוף":"חלבון"} + פחמימה</span>`:""}${r.m.map(x=>`<span class="tag">${M[x]}</span>`).join("")}</div>`;
+const tags=r=>`<div class="tags">${r.mp?`<span class="tag combo">לקופסאות</span>`:""}${r.combo?`<span class="tag combo">${r.cat==="chicken"?"עוף":"חלבון"} + פחמימה</span>`:""}${r.m.map(x=>`<span class="tag">${M[x]}</span>`).join("")}</div>`;
 function list(){
  const rs=R.filter(ok).sort(BY[F.s]||BY.time);
  document.getElementById("count").textContent=rs.length===1?"מנה אחת":rs.length+" מנות";
