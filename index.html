@@ -29,7 +29,7 @@
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 ::selection{background:var(--note);color:var(--ink)}
-html{background:var(--paper);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;scroll-padding-bottom:calc(var(--tabs) + 24px)}
+html{background:var(--paper);scrollbar-color:rgba(43,36,32,.28) var(--paper);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;scroll-padding-bottom:calc(var(--tabs) + 24px)}
 html:has(dialog[open]){overflow:hidden}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--text);overflow-x:clip;padding-bottom:calc(var(--tabs) + var(--sb))}
 h1,h2,h3{margin:0;text-wrap:balance}
@@ -53,6 +53,8 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .srch input{width:100%;font:16px var(--text);color:var(--ink);background:var(--sheet);border:1px solid var(--line2);border-radius:12px;min-height:46px;padding:10px 42px 10px 14px;-webkit-appearance:none;appearance:none}
 .srch input::placeholder{color:var(--mut)}
 .srch input:focus{outline:none;border-color:var(--ink)}
+.srch input{caret-color:var(--acc)}
+.srch input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin:0;cursor:pointer;background:var(--ink2);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E") center/18px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7 7 17'/%3E%3C/svg%3E") center/18px no-repeat}
 .fbtn{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--sheet);cursor:pointer;font-size:16px;transition:transform .1s var(--ease)}
 .fbtn:active{transform:scale(.96)}
 .fbtn .n{min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font:600 12px/20px var(--text);text-align:center;padding:0 6px}
@@ -82,9 +84,11 @@ main{padding:16px 0 32px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:13px;color:var(--ink2);border:1px solid var(--line2);border-radius:6px;padding:0 8px;white-space:nowrap}
 .tag.combo{border-color:transparent;background:var(--acc-soft);color:#7d2219}
-.empty{text-align:center;padding:48px 16px;color:var(--ink2)}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--ink2)}
+.empty svg.i{width:40px;height:40px;stroke-width:1.5;color:var(--mut);margin:0 auto 12px;display:block}
+body.nores .note,body.nores .cred{display:none}
 .empty p{margin:0 0 6px;font:500 22px var(--hand);color:var(--ink)}
-.empty small{display:block;margin-bottom:14px;font-size:15px}
+.empty small{display:block;max-width:34ch;margin:0 auto 16px;font-size:15px}
 .btn{font:500 15px var(--text);background:var(--sheet);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;transition:transform .1s var(--ease)}
 .btn:active{transform:scale(.97)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
@@ -115,8 +119,9 @@ main{padding:16px 0 32px}
 .scale output{min-width:5.5em;text-align:center;font:600 17px var(--text);font-variant-numeric:tabular-nums}
 .ing .q.sc2{color:var(--acc)}
 .toshop{width:100%;margin-top:14px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
+.toshop.on{background:var(--sheet);border-color:var(--grn);color:var(--grn)}
 body.shopv .appbar .row,body.shopv .appbar .active,body.shopv .note,body.shopv .cred{display:none}
-.shop{display:flex;flex-direction:column;gap:14px}
+.shop{grid-column:1/-1;width:100%;max-width:720px;display:flex;flex-direction:column;gap:14px}
 .shop .rcp{display:flex;flex-wrap:wrap;gap:8px}
 .shop .rc{display:inline-flex;align-items:center;gap:4px;background:var(--sheet);border:1px solid var(--line2);border-radius:999px;padding:2px 4px 2px 12px;font-size:14px}
 .shop .rc a{color:var(--ink);text-decoration:none;font-weight:600;padding:8px 0}
@@ -148,7 +153,7 @@ dialog.fs::backdrop{background:rgba(43,36,32,.38);animation:fade .28s var(--ease
 .grp .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{flex:none;white-space:nowrap;cursor:pointer;background:var(--sheet);border:1.5px solid #8a7d70;border-radius:999px;padding:6px 14px;min-height:44px;color:var(--ink);font-size:16px;box-shadow:0 1px 0 rgba(43,36,32,.08);transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .1s var(--ease)}
 .chip:active{transform:scale(.96)}
-.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:inset 0 0 0 1px var(--acc),inset 0 0 0 3px rgba(255,255,255,.35)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 1px 2px rgba(125,34,25,.35)}
 .chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* recipe screen */
@@ -169,15 +174,15 @@ body.open{padding-bottom:calc(76px + var(--sb))}
 .dbody{position:relative;margin:-22px calc(-1*max(4vw,16px)) 0;padding:22px max(4vw,16px) 0;background:var(--paper);border-radius:22px 22px 0 0}
 .dbody h2{font:600 clamp(28px,4.6vw,44px)/1.15 var(--hand)}
 .dbody .sub{color:var(--ink2);margin:10px 0 14px;font-size:17px;max-width:60ch}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));margin-top:18px;border-block:1px solid var(--line2);background:var(--sheet);border-radius:14px;border:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));margin-top:18px;background:var(--sheet);border-radius:14px;border:1px solid var(--line)}
 .facts+.facts{margin-top:8px}
 .facts div{padding:10px 6px;font-size:13px;color:var(--mut);text-align:center}
 .facts div+div{border-inline-start:1px solid var(--line)}
-.facts b{display:block;font:600 20px/1.2 var(--hand);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts b{display:block;margin-top:2px;font:600 20px/1.2 var(--text);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .facts .tot b{color:var(--acc)}.facts .p b{color:var(--grn)}
 .serv{font-size:14px;color:var(--mut);margin:10px 0 0}
 .ahead{margin-top:18px;background:var(--note);padding:14px 18px;border-radius:4px;box-shadow:0 1px 2px rgba(43,36,32,.1),0 6px 14px -10px rgba(43,36,32,.35);rotate:-.5deg;max-width:60ch}
-.ahead b{font:600 17px var(--hand)}
+.ahead b{font-weight:700}
 .seg{position:sticky;top:var(--st);z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:24px calc(-1*max(4vw,16px)) 0;padding:8px max(4vw,16px);background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .seg button{min-height:44px;border:0;border-radius:10px;background:rgba(43,36,32,.06);cursor:pointer;font-size:16px;font-weight:600;color:var(--ink2);transition:background-color .15s var(--ease),color .15s var(--ease)}
 .seg [aria-selected=true]{background:var(--ink);color:var(--sheet)}
@@ -202,9 +207,11 @@ input:checked+span{text-decoration:line-through;text-decoration-color:var(--mut)
 ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
 ol.steps li{counter-increment:s;position:relative;padding:16px 50px 16px 0;border-bottom:1px solid var(--line);cursor:pointer;transition:opacity .2s var(--ease)}
 ol.steps li:last-child{border:0}
-ol.steps li::before{content:counter(s);position:absolute;right:0;top:14px;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--ink);font:600 17px/33px var(--hand);text-align:center;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+ol.steps li::before{content:counter(s);position:absolute;right:0;top:14px;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--ink);font:600 17px/33px var(--text);text-align:center;font-variant-numeric:tabular-nums;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
 ol.steps li:active::before{transform:scale(.92)}
-ol.steps li.done{opacity:.62}
+ol.steps li.done{color:var(--mut)}
+ol.steps li.done b.h{color:var(--mut)}
+ol.steps li.done .key{opacity:.7}
 ol.steps li.done::before{content:"";border-color:var(--acc);background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat}
 ol.steps b.h{display:block;font-weight:600;font-size:17px;margin-bottom:2px}
 .key{margin:10px 0 2px;font-size:16px;color:var(--ink2)}
@@ -234,7 +241,8 @@ body.open .cookbar{display:flex;gap:10px;align-items:center}
 }
 @media(min-width:960px){
  .dhero{margin:24px 0 0;border-radius:18px;overflow:hidden}
- .dhero img{max-height:460px}
+ .dhero img{max-height:min(400px,50vh)}
+ .tabs{padding-inline:max(0px,calc((100% - 560px)/2))}
  .dbody{margin:-22px 24px 0;padding:24px 28px 0;border-radius:18px 18px 0 0}
  .seg{display:none}
  .cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;margin-top:28px}
@@ -311,7 +319,7 @@ function unitFor(n,u){const [h,...r]=u.split(" ");const t=n>1?(PL[h]||h):(SG[h]|
 function fq(p,f){const a=p.a*f,b=p.b!=null?p.b*f:null;const big=(b??a);
  if(b==null&&p.u&&!/\d/.test(p.u)){if(Math.abs(a-.5)<.01)return "חצי "+unitFor(1,p.u);if(Math.abs(a-.25)<.01)return "רבע "+unitFor(1,p.u)}
  return (fn(a,p.u)+(b!=null?" עד "+fn(b,p.u):"")+(p.u?" "+unitFor(big,p.u):"")).trim()}
-const scaleQ=(q,f)=>{if(f===1)return q;const p=pq(q);return p?fq(p,f):q};
+const scaleQ=(q,f)=>{if(f===1&&!/\d\/\d/.test(q))return q;const p=pq(q);return p?fq(p,f):q};
 const baseN=r=>{const m=String(r.serv).match(/^(\d+)/);return m?+m[1]:1};
 const servWord=r=>{const m=String(r.serv).match(/^\d+\s+([^,\s]+)/);return m?m[1].replace(/,$/,""):"מנות"};
 const PORT={};
@@ -374,13 +382,14 @@ const tags=r=>`<div class="tags">${r.mp?`<span class="tag combo">לקופסאו�
 function list(){
  document.body.classList.toggle("shopv",F.v==="shop");if(F.v==="shop"){renderShop();return}
  const rs=R.filter(ok).sort(BY[F.s]||BY.time);
- document.getElementById("count").textContent=rs.length===1?"מנה אחת":rs.length+" מנות";
+ document.body.classList.toggle("nores",!rs.length);
+ document.getElementById("count").textContent=!rs.length?"":rs.length===1?"מנה אחת":rs.length+" מנות";
  document.getElementById("fok").textContent=rs.length?"הצגת "+(rs.length===1?"מנה אחת":rs.length+" מנות"):"אין מנות מתאימות";
  const g=document.getElementById("grid");
  if(rs.length){g.innerHTML=rs.map(r=>`<a class="sc" href="#${r.id}"><div class="ph">${img(r,1)}${fav.has(r.id)?`<span class="fv" aria-label="במועדפים">${heart}</span>`:""}</div><div class="bd"><h3>${esc(r.n)}</h3><p class="hl">${esc(r.hl)}</p>${tags(r)}<div class="meta"><span class="tm"><b>${tot(r)}</b> דק'</span><span class="p"><b>${r.p} ג'</b> חלבון</span><span><b>${r.kcal}</b> קל'</span></div></div></a>`).join("");return}
  const noFav=F.v==="fav"&&!fav.size;
- g.innerHTML=noFav?`<div class="empty"><p>עוד אין מועדפים</p><small>בתוך מתכון לוחצים על הלב למעלה, והוא יופיע כאן</small></div>`:`<div class="empty"><p>אין מנה שמתאימה</p><small>אפשר לנקות את החיפוש והמסננים</small><button class="btn" id="clr">ניקוי חיפוש ומסננים</button></div>`;
- const clr=document.getElementById("clr");if(clr)clr.addEventListener("click",clearAll);
+ g.innerHTML=noFav?`<div class="empty">${heart}<p>עוד אין מועדפים</p><small>בתוך מתכון לוחצים על הלב למעלה, והוא יופיע כאן</small><button class="btn" data-go="all">לכל המתכונים</button></div>`:`<div class="empty"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><p>אין מנה שמתאימה</p><small>אפשר לנקות את החיפוש והמסננים</small><button class="btn" id="clr">ניקוי חיפוש ומסננים</button></div>`;
+ const clr=document.getElementById("clr");if(clr)clr.addEventListener("click",clearAll);goBtn(g);
 }
 
 /* shopping list */
@@ -393,10 +402,12 @@ function shopItems(){const M2=new Map();
   if(allP&&ps.every(p=>p.u===u)){let a=ps.reduce((s,p)=>s+p.a,0);if(!u||/^(פחי|קופס|בקבוק|גביע|שיני|שן |שן$|סלסל|ענף)/.test(u))a=Math.ceil(a-.01);qty=fq({a,b:null,u},1)}
   else qty=[...new Set(ps.map(p=>p.raw!=null?p.raw:fq(p,1)).filter(Boolean))].join(" + ");
   return{k,t:e.t,o:e.o,qty,from:[...e.from]}})}
+const goBtn=g=>{const b=g.querySelector("[data-go]");if(b)b.addEventListener("click",()=>tabs.querySelector(`[data-v="${b.dataset.go}"]`).click())};
 function renderShop(){const g=document.getElementById("grid");
  const items=shopItems(),left=items.filter(i=>!shopCk.has(i.k)).length;
  document.getElementById("count").textContent=shop.length?(left?left+" לקנות":"הכול נקנה"):"";
- if(!shop.length){g.innerHTML=`<div class="empty"><p>הרשימה ריקה</p><small>בתוך מתכון, מתחת למצרכים, לוחצים על "הוספה לרשימת קניות". הכמויות מחושבות לפי מספר המנות שבחרת</small></div>`;return}
+ document.body.classList.toggle("nores",!shop.length);
+ if(!shop.length){g.innerHTML=`<div class="empty">${cart}<p>הרשימה ריקה</p><small>בתוך מתכון, מתחת למצרכים, לוחצים על "הוספה לרשימת קניות". הכמויות מחושבות לפי מספר המנות שבחרת</small><button class="btn" data-go="all">לכל המתכונים</button></div>`;goBtn(g);return}
  g.innerHTML=`<div class="shop"><div class="rcp">${shop.map(({id,n})=>{const r=R.find(x=>x.id===id);return `<span class="rc"><a href="#${id}">${esc(r.n)} · ${n} ${esc(servWord(r))}</a><button data-rm="${id}" aria-label="הסרת ${esc(r.n)} מהרשימה">${xs}</button></span>`}).join("")}</div>
 <div class="acts">${navigator.share?`<button class="btn" id="shshare">שיתוף הרשימה</button>`:`<button class="btn" id="shcopy">העתקת הרשימה</button>`}<button class="btn" id="shclr">ניקוי הרשימה</button></div>
 <div class="sheet"><ul class="ing">${items.map(i=>`<li class="${shopCk.has(i.k)?"dn":""}"><label class="ck"><input type="checkbox" data-k="${esc(i.k)}"${shopCk.has(i.k)?" checked":""}><span>${i.qty?`<span class="q">${esc(i.qty)}</span> `:""}${esc(i.t)}${i.o?`<span class="opt">(רשות)</span>`:""}${shop.length>1?`<span class="from">${esc(i.from.join(", "))}</span>`:""}</span></label></li>`).join("")}</ul></div></div>`;
@@ -429,7 +440,7 @@ ${r.ahead?`<div class="ahead"><b>מראש:</b> ${esc(r.ahead)}</div>`:""}
 <div class="cols" data-show="ing"><div class="sheet pane-ing" role="tabpanel" id="p-ing" aria-labelledby="tb-ing"><h3 class="k">מצרכים<button class="btn" id="reset">ניקוי סימונים</button></h3><div class="scale"><span class="lb">כמות</span><button id="sm" aria-label="פחות מנות">−</button><output id="sv" aria-live="polite"></output><button id="sp" aria-label="יותר מנות">+</button></div><ul class="ing">${ing}</ul><button class="btn pri toshop" id="toshop">${cart}<span></span></button></div>
 <div class="sheet pane-st" role="tabpanel" id="p-st" aria-labelledby="tb-st"><h3 class="k">הוראות<span class="prog" data-prog></span></h3><ol class="steps">${steps}</ol>${r.tip?`<p class="tip">${r.tip}</p>`:""}</div></div></div>`;
  const sv=d.querySelector("#sv"),sm=d.querySelector("#sm"),ts=d.querySelector("#toshop span"),w=servWord(r);
- const syncShopBtn=()=>{const e=shop.find(x=>x.id===r.id);ts.textContent=!e?"הוספה לרשימת קניות":e.n===pn?"ברשימת הקניות ✓ (הסרה)":"עדכון הכמות ברשימת הקניות"};
+ const syncShopBtn=()=>{const e=shop.find(x=>x.id===r.id);ts.textContent=!e?"הוספה לרשימת קניות":e.n===pn?"ברשימת הקניות, לחיצה להסרה":"עדכון הכמות ברשימת הקניות";d.querySelector("#toshop").classList.toggle("on",!!e&&e.n===pn)};
  const setN=v=>{pn=Math.max(1,Math.min(b0*4,v));PORT[r.id]=pn;sv.textContent=pn+" "+w;sm.disabled=pn<=1;const f=pn/b0;d.querySelectorAll(".ing .q[data-q]").forEach(x=>{x.textContent=scaleQ(x.dataset.q,f);x.classList.toggle("sc2",f!==1)});syncShopBtn()};
  setN(pn);sm.addEventListener("click",()=>setN(pn-1));d.querySelector("#sp").addEventListener("click",()=>setN(pn+1));
  d.querySelector("#toshop").addEventListener("click",()=>{const e=shop.find(x=>x.id===r.id);if(e&&e.n===pn)shop=shop.filter(x=>x.id!==r.id);else if(e)e.n=pn;else shop.push({id:r.id,n:pn});saveShop();syncShopBtn()});
