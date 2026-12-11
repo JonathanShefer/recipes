@@ -187,7 +187,13 @@ body.shopv .appbar .row,body.shopv .appbar .active,body.shopv .note,body.shopv .
 .hmsg{font-size:14px;color:var(--mut);margin:0}
 .miss{margin:2px 0 0;font-size:13.5px;line-height:1.4;color:#ffb02e}
 .miss.ok{color:var(--pr)}
-.miss.soft{color:var(--mut)}
+.mtg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0}
+.mt{display:inline-block;font-size:12.5px;font-weight:700;line-height:1.25;padding:3px 8px;border-radius:999px}
+.mt.r{background:rgba(255,77,46,.16);color:#ff8a70}
+.mt.o{background:rgba(255,150,40,.14);color:#ffa64d}
+.mt.y{background:rgba(255,215,0,.11);color:#f5d547}
+.lgd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 0;font-size:13px;color:var(--mut)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rare{display:inline-block;margin-inline-start:6px;font-size:12px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;vertical-align:2px;background:rgba(255,176,46,.14);color:#ffb02e}
 .rare.r5{background:rgba(255,77,46,.16);color:#ff8a70}
 
@@ -510,7 +516,7 @@ const stem=w=>{w=w.replace(/['׳]/g,"").replace(/^ו(?=\S{3})/,"");const x=w.rep
 const canon=t=>{let w=tok(String(t).split(",")[0]);const c=w.findIndex(x=>/^(של|עם|בלי|ללא|בגודל|כ|בערך|לפי)$/.test(x)||/^[בל]?(קוביות|רצועות|פרוסות|חתיכות|טבעות|פרחים)$/.test(x));if(c>0)w=w.slice(0,c);return w.filter(x=>!DESC.has(x)).join(" ")};
 const alts=c=>c.split(" או ").map(x=>x.trim()).filter(Boolean);
 let pantry=ls("recipes-pantry",[]).filter(x=>typeof x==="string");const savePan=()=>lsSet("recipes-pantry",pantry);
-const VOC=(()=>{const v=new Set(Object.keys(ALIAS));R.forEach(r=>r.ing.forEach(([,it])=>it.forEach(([,t])=>{alts(canon(t)).forEach(c=>{if(STAPLE.test(c))return;v.add(c);const w=c.split(" ");if(w.length>1&&!MOD.has(w[0])&&w[0].length>2)v.add(w[0]);if(w.length>2)v.add(w.slice(0,2).join(" "))})})));
+const VOC=(()=>{const v=new Set([...Object.keys(ALIAS),...SUBS.flat()]);R.forEach(r=>r.ing.forEach(([,it])=>it.forEach(([,t])=>{alts(canon(t)).forEach(c=>{if(STAPLE.test(c))return;v.add(c);const w=c.split(" ");if(w.length>1&&!MOD.has(w[0])&&w[0].length>2)v.add(w[0]);if(w.length>2)v.add(w.slice(0,2).join(" "))})})));
  return [...v].map(p=>({p,s:p.split(" ").map(stem)})).sort((a,b)=>b.s.length-a.s.length)})();
 function parsePantry(text){const found=[],left=[];
  String(text).split(/[,\n،]+/).forEach(part=>{const ws=tok(part).map(stem);let i=0,hit=0;const raw=tok(part);
@@ -519,28 +525,74 @@ function parsePantry(text){const found=[],left=[];
  return{found:[...new Set(found)],left}}
 const RK=c=>{const A=alts(c).map(a=>RANK[a]||RANK[c]||[3,"f"]);return[Math.min(...A.map(x=>x[0])),A.some(x=>x[1]==="m")?"m":"f"]};
 const LV=["","בסיסי","נפוץ","בינוני","מיוחד","נדיר"];
-function needs(r){const miss=[],must=[],soft=[];let have=0,need=0;const NS=new Set(tok(r.n).map(stem));const inName=c=>alts(c).some(a=>{const w=a.split(" ")[0];return w.length>2&&NS.has(stem(w))});
- r.ing.forEach(([,it])=>it.forEach(([,t,o])=>{if(o)return;const c=canon(t),A=alts(c);if(!c||A.some(a=>STAPLE.test(a)))return;const [lv,k]=RK(c);if(lv<=1)return;need++;
-  const ok=A.some(a=>{const cw=a.split(" "),cs=new Set(cw.map(stem));return pantry.some(p=>{const ps=p.split(" ").map(stem);if(MOD.has(cw[0])&&!ps.includes(stem(cw[0])))return false;return ps.every(x=>cs.has(x))})});
-  if(ok)have++;else{miss.push(c);(k==="m"||lv>=4||inName(c)?must:soft).push(lv>=4?c+" ("+LV[lv]+")":c)}}));
- return{have,need,miss:[...new Set(miss)],must:[...new Set(must)],soft:[...new Set(soft)]}}
+// chance that an ingredient the user did not say is at home anyway, by level (level 1 is always assumed)
+const P_HOME={2:.7,3:.35,4:.1,5:.03};
+// an unsaid main component ("m") is less likely: people usually name their protein and base
+const MAIN_CUT=.75;
+// cuisine lift: special items (level 3+) the user said for a dish raise the chance of its unsaid items (said tamarind and fish sauce, likely has oyster sauce).
+// evidence E = sum of -ln(P_HOME) over those said items; each unsaid chance p becomes p+(1-p)*(1-exp(-E/LIFT_E))
+const LIFT_E=4;
+// "כנראה יש": every unsaid item is at least as likely as an unsaid common main component, and none is level 5; with no special items said this means only common items are unsaid
+const LIKELY=P_HOME[2]*MAIN_CUT;
+// hide a dish when nothing in it was said, when more than MAX_UNSAID items are unsaid, when more than MAX_HARD of them are level 3+, or when its chance falls below MIN_P
+const MAX_UNSAID=8,MAX_HARD=3,MIN_P=.02;
+// an unsaid level-5 item also hides the dish, unless the user said at least one level RARE_OK+ item of it
+const RARE_OK=4;
+const HEAD=new Set([...MOD,"אטריות","חלב","קרם","משחת","עלי","גבינת"]);
+const stems=s=>s.split(" ").map(stem);
+// pantry item p covers ingredient a when all of p's words are in a, unless a starts with a word that makes it something else (rice vs rice noodles)
+const hit=(p,a)=>{const P=stems(p),A=stems(a),w=a.split(" ")[0];if(HEAD.has(w)&&!P.includes(stem(w)))return false;return P.every(x=>A.includes(x))};
+// SUBS groups an item belongs to: only those where its most exact member matches
+const grpCache=new Map();
+const groupsOf=x=>{if(grpCache.has(x))return grpCache.get(x);let best=0,gs=[];
+ SUBS.forEach((G,i)=>{const n=Math.max(0,...G.map(g=>hit(g,x)?stems(g).length:hit(x,g)?stems(x).length:0));if(!n)return;if(n>best){best=n;gs=[i]}else if(n===best)gs.push(i)});grpCache.set(x,gs);return gs};
+// alternatives the recipe itself gives after ", או" (e.g. "רסק תמרינדי, או 2 כפות מיץ ליים")
+const QTY=/^(\d+(?:[.,/]\d+)?\s*)?(?:כפות|כפיות|כף|כפית|כוסות|כוס)?\s*/;
+function orAlts(t){const out=[];String(t).replace(/\(.*?\)/g," ").replace(/,\s*או\s+([^,]+)/g,(_,x)=>{x=x.replace(QTY,"").split(/\s(?:עם|ו(?:כף|כפית|כוס))(?:\s|$)/)[0].trim();const m=x.match(/^\S+ של (.+)$/);if(m)x=m[1];alts(canon(x)).forEach(a=>{if(a)out.push(ALIAS[a]||a)});return""});return out}
+const lvOf=(a,c)=>(RANK[a]||RANK[c]||[3,"f"]);
+const wt=l=>-Math.log(P_HOME[l]);
+// one dish against what the user said: each needed item is said, swapped, or unsaid with a chance by rarity
+function needs(r,pan=pantry){const seen=new Set(),items=[];
+ r.ing.forEach(([,it])=>it.forEach(([,t,o])=>{if(o)return;const c=canon(t);if(!c||seen.has(c))return;const A=[...new Set([...alts(c),...orAlts(t)])];if(A.some(a=>STAPLE.test(a)))return;
+  const L=A.map(a=>({a,l:lvOf(a,c)[0],k:lvOf(a,c)[1]}));const lv=Math.min(...L.map(x=>x.l));if(lv<=1)return;seen.add(c);
+  const k=lvOf(c,c)[1]==="m"||L.some(x=>x.k==="m")?"m":"f",easy=L.find(x=>x.l===lv).a,name=easy===A[0]||alts(c).includes(easy)?c:c+" או "+easy;
+  const lp=(p,l)=>Math.min(l,(RANK[p]||[l])[0]);// evidence counts the rarity of what was said: "אורז" said for "אורז יסמין" is level 2
+  for(const x of L){const p=pan.find(p=>hit(p,x.a));if(p){items.push({c,lv,k,st:"have",ls:lp(p,x.l)});return}}
+  for(const x of L){const gs=groupsOf(x.a);if(!gs.length)continue;const Ax=stems(x.a);
+   const p=pan.find(p=>groupsOf(p).some(i=>gs.includes(i)));if(!p)continue;
+   if(Ax.every(w=>stems(p).includes(w)))items.push({c,lv,k,st:"have",ls:lp(p,x.l)});else items.push({c,lv,k,st:"sub",ls:lp(p,x.l),y:p});return}
+  items.push({c:name.replace(/\s*\(.*$/,""),lv,k,st:"miss"})}));
+ const got=items.filter(x=>x.st!=="miss"),miss=items.filter(x=>x.st==="miss").sort((a,b)=>b.lv-a.lv);
+ const tot=items.reduce((s,x)=>s+wt(x.ls||x.lv),0),cover=tot?got.reduce((s,x)=>s+wt(x.ls),0)/tot:0;
+ const lift=1-Math.exp(-got.reduce((s,x)=>s+(x.ls>=3?wt(x.ls):0),0)/LIFT_E);
+ let like=1,low=0;miss.forEach(x=>{const p0=P_HOME[x.lv]*(x.k==="m"?MAIN_CUT:1),p=p0+(1-p0)*lift;x.p=p;like*=p;if(p<LIKELY-1e-9||x.lv>=5)low++});
+ const hard=miss.filter(x=>x.lv>=3).length,rare5=miss.some(x=>x.lv>=5),saidRare=got.some(x=>x.ls>=RARE_OK);
+ const show=got.length>0&&miss.length<=MAX_UNSAID&&hard<=MAX_HARD&&like>=MIN_P&&(!rare5||saidRare);
+ const grp=!miss.length?0:!low?1:2;
+ return{have:got.length,need:items.length,miss,swaps:got.filter(x=>x.st==="sub").map(x=>[x.c,x.y]),like,cover,lift,rare5,show,grp}}
+// the "בבית" results: "יש הכול", "כנראה יש", "חסרים מצרכים", each sorted by chance (level-5 gaps last in the third)
+function homeResults(pan=pantry){if(!pan.length)return[[],[],[]];const G=[[],[],[]];
+ R.forEach(r=>{const x={r,...needs(r,pan)};if(x.show)G[x.grp].push(x)});
+ G[0].sort((a,b)=>b.cover-a.cover||b.have-a.have);G[1].sort((a,b)=>b.like-a.like||b.cover-a.cover);G[2].sort((a,b)=>a.rare5-b.rare5||b.like-a.like);
+ return G}
 const micSvg=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,hmsg="";
 function addPantry(text){const {found,left}=parsePantry(text);pantry=[...new Set([...pantry,...found])];savePan();
  hmsg=found.length?(left.length?"לא זיהיתי: "+left.join(", "):""):(String(text).trim()?"לא זיהיתי מצרכים. אפשר לכתוב עם פסיקים, למשל: חזה עוף, אורז, שום":"");renderHome()}
 function renderHome(){const g=document.getElementById("grid");
- const res=pantry.length?R.map(r=>({r,...needs(r)})).filter(x=>x.have>0&&x.must.length<=3&&x.soft.length<=4).sort((a,b)=>a.must.length-b.must.length||a.soft.length-b.soft.length||b.have/b.need-a.have/a.need):[];
- const now=res.filter(x=>!x.must.length&&x.soft.length<=2);
- document.getElementById("count").textContent=pantry.length?(now.length?now.length+" אפשר להכין":"עוד אין מנה מלאה"):"";
- const line=x=>(x.must.length?`<p class="miss">חסר: ${esc(x.must.join(", "))}</p>`:"")+(x.soft.length?`<p class="miss soft">אפשר בלי: ${esc(x.soft.join(", "))}</p>`:"")+(!x.must.length&&!x.soft.length?`<p class="miss ok">יש הכול</p>`:"");
+ const G=homeResults(),any=G.some(x=>x.length);
+ document.getElementById("count").textContent=pantry.length?(G[0].length?G[0].length+" אפשר להכין":"עוד אין מנה מלאה"):"";
+ const TG=l=>l>=4?"r":l===3?"o":"y";
+ const line=x=>(x.swaps.length?`<p class="miss ok">${x.swaps.map(([c,y])=>"במקום "+esc(c)+": "+esc(y)).join(" · ")}</p>`:"")+(x.miss.length?`<p class="mtg">${x.miss.map(m=>`<span class="mt ${TG(m.lv)}">${esc(m.c)}<span class="vh"> (${LV[m.lv]})</span></span>`).join("")}</p>`:`<p class="miss ok">יש הכול</p>`);
  const grp=(t,xs)=>xs.length?`<div class="shh in"><h2>${t}</h2></div><div class="rows">${xs.slice(0,14).map(x=>rowC(x.r,line(x))).join("")}</div>`:"";
  g.innerHTML=`<div class="home"><div class="hin">${SR?`<button class="mic" id="mic">${micSvg}<span>לספר מה יש בבית</span></button>`:""}
-<p>${SR?"או לכתוב":"אפשר לכתוב, או ללחוץ על המיקרופון במקלדת ולהגיד"}: חלבונים, ירקות, תבלינים ורטבים. בסיסיים כמו מלח, פלפל, סוכר, קמח, שמן ותבלינים יבשים נפוצים נחשבים כאילו יש. עיקר המנה ומצרכים מיוחדים הם חובה, ותבלין נפוץ שחסר אפשר לדלג עליו.</p>
+<p>${SR?"או לכתוב":"אפשר לכתוב, או ללחוץ על המיקרופון במקלדת ולהגיד"}: חלבונים, ירקות, תבלינים ורטבים. בסיסיים כמו מלח, פלפל, סוכר, קמח ושמן נחשבים כאילו יש. מה שלא אמרת מסומן לפי כמה הוא נדיר, ומצרך דומה שיש נחשב החלפה.</p>
 <textarea id="htx" placeholder="חזה עוף, אורז, שום, רוטב סויה, פפריקה" enterkeyhint="done"></textarea>
 <div class="row2"><button class="btn pri" id="hadd">הוספה</button>${pantry.length?`<button class="btn" id="hclr">ניקוי הכול</button>`:""}</div>
 ${hmsg?`<p class="hmsg" role="status">${esc(hmsg)}</p>`:""}
 ${pantry.length?`<div class="pan">${pantry.map((p,i)=>`<button data-pi="${i}" aria-label="הסרת ${esc(p)}">${esc(p)}${xs}</button>`).join("")}</div>`:""}</div>
-${pantry.length?grp("אפשר להכין עכשיו",now)+grp("חסר מצרך חובה אחד",res.filter(x=>x.must.length===1))+grp("חסרים 2 או 3 מצרכי חובה",res.filter(x=>x.must.length>1)):""}</div>`;
+${any?`<p class="lgd">מה שלא אמרת: <span class="mt y">נפוץ</span><span class="mt o">בינוני</span><span class="mt r">נדיר</span></p>`:pantry.length?`<p class="hmsg">אין עדיין מנה שמתאימה. אפשר להוסיף עוד מצרכים</p>`:""}
+${any?grp("יש הכול",G[0])+grp("כנראה יש",G[1])+grp("חסרים מצרכים",G[2]):""}</div>`;
  const tx=document.getElementById("htx");
  document.getElementById("hadd").addEventListener("click",()=>addPantry(tx.value));
  tx.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();addPantry(tx.value)}});
