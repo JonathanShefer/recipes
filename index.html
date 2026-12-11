@@ -30,7 +30,7 @@
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 ::selection{background:var(--note);color:var(--ink)}
-html{background:#1c0e0b;scrollbar-color:rgba(247,236,220,.3) #1c0e0b;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;scroll-padding-bottom:calc(var(--tabs) + 24px)}
+html{background:#120807;scrollbar-color:rgba(247,236,220,.3) #120807;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior-y:none;scroll-padding-bottom:calc(var(--tabs) + 24px)}
 html:has(dialog[open]){overflow:hidden}
 html:has(body.open){background:var(--paper);scrollbar-color:rgba(43,36,32,.28) var(--paper)}
 /* list screens: dark kitchen table, the recipe photos as the backdrop */
@@ -39,11 +39,10 @@ body:not(.open){color-scheme:dark;background:transparent;
 --line:rgba(247,236,220,.10);--line2:rgba(247,236,220,.24);--acc:#c8432c;--acc-soft:rgba(200,67,44,.24);
 --grn:#8fd18f;--ph:#3a201a;--tm:#ff8f6e;--kc:#ffb54d;--pr:#8fd18f;--note:#4a3418}
 body:not(.open) ::selection{background:#c8432c;color:#fff}
-#bgc{position:fixed;inset:-48px;z-index:-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px;padding:24px;pointer-events:none;overflow:hidden}
-#bgc img{width:100%;aspect-ratio:1;object-fit:cover;border:5px solid #efe2cc;border-radius:3px;box-shadow:0 10px 20px rgba(0,0,0,.5)}
-#bgc img:nth-child(3n){rotate:-4deg}#bgc img:nth-child(3n+1){rotate:3deg}#bgc img:nth-child(4n+2){rotate:-1.5deg;translate:0 10px}
-#bgc::after{content:"";position:fixed;inset:0;background:radial-gradient(110% 60% at 90% 108%,rgba(214,96,40,.42),transparent 62%),linear-gradient(rgba(28,12,9,.66),rgba(28,12,9,.84))}
-body.open #bgc{display:none}
+body:not(.open)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(90% 55% at 100% 100%,rgba(232,98,36,.55),transparent 70%),
+ radial-gradient(70% 40% at 0% 0%,rgba(150,40,24,.28),transparent 70%),
+ linear-gradient(170deg,#1a0d0a 0%,#120807 55%,#1f0d08 100%)}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--text);overflow-x:clip;padding-bottom:calc(var(--tabs) + var(--sb))}
 h1,h2,h3{margin:0;text-wrap:balance}
 img{display:block;max-width:100%}
@@ -270,7 +269,6 @@ body.open .cookbar{display:flex;gap:10px;align-items:center}
 @media(min-width:700px){
  .rows{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
  .pc{width:236px}
- #bgc{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px}
  .ttl h1{font-size:34px}
 }
 @media(min-width:960px){
@@ -530,8 +528,6 @@ function route(){const id=location.hash.slice(1);const r=R.find(x=>x.id===id);
  if(r){detail(r);window.scrollTo(0,0);if(!was){const h=document.querySelector("#detail h2");h.tabIndex=-1;h.focus({preventScroll:true})}}
  else if(was){window.scrollTo(0,ly);const c=document.querySelector('a.sc[href="#'+prevId+'"]');if(c)c.focus({preventScroll:true})}}
 window.addEventListener("hashchange",route);
-{const bg=document.createElement("div");bg.id="bgc";bg.setAttribute("aria-hidden","true");const ok2=R.filter(r=>r.img),n=innerWidth<700?32:72;
- bg.innerHTML=Array.from({length:n},(_,i)=>ok2[(i*7)%ok2.length]).map(r=>`<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async" fetchpriority="low" onerror="this.remove()">`).join("");document.body.prepend(bg)}
 syncF();syncTabs();saveShop();list();route();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
 }
