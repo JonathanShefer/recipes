@@ -54,7 +54,7 @@ for i in load("mp_existing.json"):
         by[i]["mp"] = 1
 
 added = 0
-for f in ["chicken.json", "other.json", "sweet.json", "mealprep.json"]:
+for f in ["chicken.json", "other.json", "sweet.json", "mealprep.json", "asian.json", "western.json"]:
     for r in load(f):
         r.pop("wait", None) if not r.get("wait") else None
         r.pop("combo", None) if not r.get("combo") else None
