@@ -134,7 +134,7 @@ body.nores .note,body.nores .cred{display:none}
 .cred a,.serv a{color:var(--ink2);text-underline-offset:3px}
 
 /* bottom tabs */
-.tabs{position:fixed;inset-inline:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:var(--sb);background:color-mix(in srgb,var(--sheet) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabs{position:fixed;inset-inline:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--sb);background:color-mix(in srgb,var(--sheet) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--tabs);border:0;background:none;cursor:pointer;color:var(--mut);font-size:12px;font-weight:600;transition:color .15s var(--ease)}
 .tabs button:active svg{transform:scale(.9)}
 .tabs svg{width:24px;height:24px;transition:transform .1s var(--ease)}
@@ -167,6 +167,26 @@ body.shopv .appbar .row,body.shopv .appbar .active,body.shopv .note,body.shopv .
 .shop ul.ing{display:flex;flex-direction:column}
 .shop .ing li.dn{order:1}
 .shop .from{display:block;font-size:13px;color:var(--mut)}
+
+/* what's at home */
+.home{display:flex;flex-direction:column;gap:14px}
+.hin{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.hin p{margin:0;font-size:15px;color:var(--mut)}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:16px;border:0;background:var(--acc);color:#fff;font:700 17px var(--text);cursor:pointer;transition:transform .12s var(--ease),box-shadow .2s var(--ease)}
+.mic:active{transform:scale(.97)}
+.mic svg{width:24px;height:24px}
+.mic.rec{background:#fafafa;color:#0a0a0a;box-shadow:0 0 0 6px rgba(255,77,46,.35);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(255,77,46,.12)}}
+@media(prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.hin textarea{width:100%;min-height:84px;resize:vertical;font:16px/1.5 var(--text);color:var(--ink);background:var(--paper);border:1px solid var(--line2);border-radius:14px;padding:12px 14px}
+.hin .row2{display:flex;gap:8px}
+.hin .row2 .btn{flex:1}
+.pan{display:flex;flex-wrap:wrap;gap:8px}
+.pan button{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 8px 4px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px var(--text);cursor:pointer}
+.pan svg{width:16px;height:16px;color:var(--mut)}
+.hmsg{font-size:14px;color:var(--mut);margin:0}
+.miss{margin:2px 0 0;font-size:13.5px;line-height:1.4;color:#ffb02e}
+.miss.ok{color:var(--pr)}
 
 /* filter sheet (css) */
 dialog.fs{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:86dvh;border-radius:22px 22px 0 0;background:var(--sheet);color:var(--ink);box-shadow:0 -10px 40px rgba(43,36,32,.25);overflow:hidden}
@@ -312,6 +332,7 @@ body.open .cookbar{display:flex;gap:10px;align-items:center}
 <nav class="tabs" aria-label="לשוניות">
 <button data-v="all"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>מתכונים</button>
 <button data-v="mp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M5 8l1.5-3h11L19 8M3 13h18"/></svg>לקופסאות</button>
+<button data-v="home"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M5 10h14M9 6.5v1.5M9 13v3"/></svg>בבית</button>
 <button data-v="fav"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>מועדפים</button>
 <button data-v="shop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2l2 10h10l2-7H7"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>קניות<span class="bdg" id="shopn"></span></button>
 </nav>
@@ -366,7 +387,7 @@ const xs=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12
 
 /* state */
 const F={m:[],c:[],t:[],s:"time",q:"",v:"all"};
-{const sv=ls("recipes-filters",{});["m","c","t"].forEach(k=>{const v=sv[k];if(Array.isArray(v))F[k]=v.filter(x=>typeof x==="string");else if(typeof v==="string"&&v!=="all")F[k]=[v]});if(typeof sv.s==="string")F.s=sv.s;if(["all","mp","fav","shop"].includes(sv.v))F.v=sv.v;if(F.c.includes("mp")){F.c=F.c.filter(x=>x!=="mp");F.v="mp"}}
+{const sv=ls("recipes-filters",{});["m","c","t"].forEach(k=>{const v=sv[k];if(Array.isArray(v))F[k]=v.filter(x=>typeof x==="string");else if(typeof v==="string"&&v!=="all")F[k]=[v]});if(typeof sv.s==="string")F.s=sv.s;if(["all","mp","fav","shop","home"].includes(sv.v))F.v=sv.v;if(F.c.includes("mp")){F.c=F.c.filter(x=>x!=="mp");F.v="mp"}}
 const saveF=()=>lsSet("recipes-filters",{m:F.m,c:F.c,t:F.t,s:F.s,v:F.v});
 const norm=s=>String(s).toLowerCase().trim();
 const HAY={};R.forEach(r=>{HAY[r.id]=norm([r.n,r.hl,...r.ing.flatMap(g=>g[1].map(i=>i[1]))].join(" "))});
@@ -374,7 +395,7 @@ const BY={time:(a,b)=>tot(a)-tot(b),p:(a,b)=>b.p-a.p||tot(a)-tot(b),kcal:(a,b)=>
 const groups=[[`t`,`זמן`,[[`all`,`הכל`],[`20`,`עד 20 דק'`],[`40`,`20 עד 40`],[`99`,`מעל 40`]]],[`m`,`איפה`,[[`all`,`הכל`],...Object.entries(M)]],[`c`,`סוג`,[[`all`,`הכל`],[`chicken`,`עוף`],[`combo`,`חלבון + פחמימה`],[`other`,`חלבון אחר`],[`carb`,`פחמימות`],[`sweet`,`קינוחי חלבון`]]]];
 const SORTS=[[`time`,`הכי מהיר`],[`p`,`הכי הרבה חלבון`],[`kcal`,`הכי מעט קלוריות`]];
 const LBL={};groups.forEach(([k,,o])=>o.forEach(([v,t])=>LBL[k+v]=t));
-const VT={all:"המתכונים שלי",mp:"לקופסאות לשבוע",fav:"מועדפים",shop:"רשימת קניות"};
+const VT={all:"המתכונים שלי",mp:"לקופסאות לשבוע",fav:"מועדפים",shop:"רשימת קניות",home:"מה יש בבית"};
 
 /* filter sheet */
 const fs=document.getElementById("fs"),flt=document.getElementById("flt");
@@ -397,7 +418,7 @@ fs.addEventListener("click",e=>{if(e.target===fs)fs.close()});
 fs.addEventListener("close",()=>document.getElementById("ofs").focus({preventScroll:true}));
 
 /* tabs */
-const tabs=document.querySelector(".tabs"),pos={all:0,mp:0,fav:0,shop:0};
+const tabs=document.querySelector(".tabs"),pos={all:0,mp:0,fav:0,shop:0,home:0};
 const syncTabs=()=>{tabs.querySelectorAll("button").forEach(b=>{if(b.dataset.v===F.v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.getElementById("vt").textContent=VT[F.v]};
 tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(F.v===b.dataset.v){window.scrollTo({top:0,behavior:"smooth"});return}pos[F.v]=window.scrollY;F.v=b.dataset.v;syncTabs();saveF();list();window.scrollTo(0,pos[F.v]||0)});
 
@@ -423,7 +444,7 @@ const st3=r=>`<div class="st3"><span class="t">${IC.t}<b>${tot(r)}</b><small>ד�
 const pillT=r=>r.mp?"לקופסאות":r.combo?(r.cat==="chicken"?"עוף + פחמימה":"חלבון + פחמימה"):r.cat==="sweet"?"קינוח":M[r.m[0]]||"";
 const pill=r=>pillT(r)?`<span class="pill">${esc(pillT(r))}</span>`:"";
 const fvb=r=>fav.has(r.id)?`<span class="fv" aria-label="במועדפים">${heart}</span>`:"";
-const rowC=r=>`<a class="sc rw" href="#${r.id}"><div class="bd">${pill(r)}<h3>${esc(r.n)}</h3>${st3(r)}</div><div class="ph">${img(r,1)}${fvb(r)}</div></a>`;
+const rowC=(r,x="")=>`<a class="sc rw" href="#${r.id}"><div class="bd">${pill(r)}<h3>${esc(r.n)}</h3>${st3(r)}${x}</div><div class="ph">${img(r,1)}${fvb(r)}</div></a>`;
 const shC=r=>`<a class="sc pc" href="#${r.id}"><div class="ph">${img(r,1)}${pill(r)}${fvb(r)}</div><h3>${esc(r.n)}</h3>${st3(r)}</a>`;
 const SH=[
  {t:"הכי הרבה חלבון",f:()=>true,s:"p",go:()=>{F.s="p"},all:1},
@@ -433,7 +454,7 @@ const SH=[
  {t:"בנינג'ה",f:r=>r.m.includes("ninja"),go:()=>{F.m=["ninja"]}},
  {t:"קינוחי חלבון",f:r=>r.cat==="sweet",go:()=>{F.c=["sweet"]}}];
 function list(){
- document.body.classList.toggle("shopv",F.v==="shop");if(F.v==="shop"){renderShop();return}
+ document.body.classList.toggle("shopv",F.v==="shop"||F.v==="home");if(F.v==="shop"){renderShop();return}if(F.v==="home"){renderHome();return}
  const rs=R.filter(ok).sort(BY[F.s]||BY.time);
  document.body.classList.toggle("nores",!rs.length);
  document.getElementById("count").textContent=!rs.length?"":rs.length===1?"מנה אחת":rs.length+" מנות";
@@ -473,6 +494,59 @@ function renderShop(){const g=document.getElementById("grid");
  const sh=document.getElementById("shshare");if(sh)sh.addEventListener("click",()=>navigator.share({text:txt()}).catch(()=>{}));
  const cp=document.getElementById("shcopy");if(cp)cp.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(txt());cp.textContent="הועתק"}catch(e){cp.textContent="ההעתקה נכשלה"}setTimeout(()=>cp.textContent="העתקת הרשימה",2000)});
  const cl=document.getElementById("shclr");let ct=0;cl.addEventListener("click",()=>{if(!ct){cl.textContent="בטוח? לחיצה נוספת";ct=setTimeout(()=>{ct=0;cl.textContent="ניקוי הרשימה"},3000);return}clearTimeout(ct);shop=[];shopCk.clear();saveShop();saveCk();renderShop()});
+}
+
+/* what's at home: parse what you have, match recipes */
+const DESC=new Set("קצוץ קצוצה קצוצים קצוצות דק דקה דקים גס גסה מגורר מגוררת מגוררים טחון טחונה טחונים טרי טרייה טריים טריות יבש יבשה יבשים יבשות גדול גדולה גדולים גדולות קטן קטנה קטנים קטנות בינוני בינונית פרוס פרוסה פרוסים פרוסות כתוש כתושה כתושים כתושות מבושל מבושלת מבושלים מבושלות מרוסק מרוסקת חתוך חתוכה חתוכים לקוביות קוביות לרצועות רצועות מומס מומסת רך רכה קר קרים קרה חם חמים מסונן שלם שלמה שלמים מתוקה מתוק מעושנת גרוס גרוסה נקי קלוף קלופים מקולף מקולפים מצונן".split(" "));
+const MOD=new Set("אבקת רוטב ציר רסק חמאת תמצית פירורי שמן חומץ קמח תערובת".split(" "));
+const ALIAS={"עוף":"חזה עוף","חזה":"חזה עוף","סויה":"רוטב סויה","טחון":"בקר טחון","בשר טחון":"בקר טחון","ביצה":"ביצים","צ'ילי מתוק":"רוטב צ'ילי מתוק"};
+const STAPLE=/^(מלח|מים|פלפל שחור|מלח ופלפל|מלח ופלפל שחור|שמן|שמן קנולה|שמן צמחי|שמן לטיגון|שמן לטיגון עמוק|תרסיס שמן|שמן זית|קרח|מים רותחים)$/;
+const tok=t=>String(t).replace(/\(.*?\)/g," ").replace(/[.,;:!?"״]/g," ").split(/\s+/).filter(Boolean);
+const stem=w=>{w=w.replace(/['׳]/g,"").replace(/^ו(?=\S{3})/,"");const x=w.replace(/(ים|ות|ה)$/,"");return x.length>=3?x:w};
+const canon=t=>{let w=tok(String(t).split(",")[0]);const c=w.findIndex(x=>/^(של|עם|בלי|ללא|בגודל|כ|בערך|לפי)$/.test(x)||/^[בל]?(קוביות|רצועות|פרוסות|חתיכות|טבעות|פרחים)$/.test(x));if(c>0)w=w.slice(0,c);return w.filter(x=>!DESC.has(x)).join(" ")};
+const alts=c=>c.split(" או ").map(x=>x.trim()).filter(Boolean);
+let pantry=ls("recipes-pantry",[]).filter(x=>typeof x==="string");const savePan=()=>lsSet("recipes-pantry",pantry);
+const VOC=(()=>{const v=new Set(Object.keys(ALIAS));R.forEach(r=>r.ing.forEach(([,it])=>it.forEach(([,t])=>{alts(canon(t)).forEach(c=>{if(STAPLE.test(c))return;v.add(c);const w=c.split(" ");if(w.length>1&&!MOD.has(w[0])&&w[0].length>2)v.add(w[0]);if(w.length>2)v.add(w.slice(0,2).join(" "))})})));
+ return [...v].map(p=>({p,s:p.split(" ").map(stem)})).sort((a,b)=>b.s.length-a.s.length)})();
+function parsePantry(text){const found=[],left=[];
+ String(text).split(/[,\n،]+/).forEach(part=>{const ws=tok(part).map(stem);let i=0,hit=0;const raw=tok(part);
+  while(i<ws.length){if(/^ו?(יש|לי|גם|עוד|קצת|הרבה|של|את|בבית|אצלי|במקרר|בארון|במזווה|וגם|ו)$/.test(raw[i])){i++;continue}const m=VOC.find(v=>v.s.every((x,j)=>ws[i+j]===x));if(m){found.push(ALIAS[m.p]||m.p);i+=m.s.length;hit=1}else{left.push(raw[i]);i++}}
+  if(!hit&&raw.length&&raw.length<=3&&/[,\n]/.test(text)){found.push(raw.join(" "));left.splice(left.length-raw.length)}});
+ return{found:[...new Set(found)],left}}
+function needs(r){const miss=[];let have=0,need=0;
+ r.ing.forEach(([,it])=>it.forEach(([,t,o])=>{if(o)return;const c=canon(t),A=alts(c);if(!c||A.some(a=>STAPLE.test(a)))return;need++;
+  const ok=A.some(a=>{const cw=a.split(" "),cs=new Set(cw.map(stem));return pantry.some(p=>{const ps=p.split(" ").map(stem);if(MOD.has(cw[0])&&!ps.includes(stem(cw[0])))return false;return ps.every(x=>cs.has(x))})});
+  if(ok)have++;else miss.push(c)}));
+ return{have,need,miss:[...new Set(miss)]}}
+const micSvg=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,hmsg="";
+function addPantry(text){const {found,left}=parsePantry(text);pantry=[...new Set([...pantry,...found])];savePan();
+ hmsg=found.length?(left.length?"לא זיהיתי: "+left.join(", "):""):(String(text).trim()?"לא זיהיתי מצרכים. אפשר לכתוב עם פסיקים, למשל: חזה עוף, אורז, שום":"");renderHome()}
+function renderHome(){const g=document.getElementById("grid");
+ const res=pantry.length?R.map(r=>({r,...needs(r)})).filter(x=>x.have>0&&x.miss.length<=3).sort((a,b)=>a.miss.length-b.miss.length||b.have/b.need-a.have/a.need):[];
+ const now=res.filter(x=>!x.miss.length);
+ document.getElementById("count").textContent=pantry.length?(now.length?now.length+" אפשר להכין":"עוד אין מנה מלאה"):"";
+ const grp=(t,xs)=>xs.length?`<div class="shh in"><h2>${t}</h2></div><div class="rows">${xs.slice(0,14).map(x=>rowC(x.r,x.miss.length?`<p class="miss">חסר: ${esc(x.miss.join(", "))}</p>`:`<p class="miss ok">יש הכול</p>`)).join("")}</div>`:"";
+ g.innerHTML=`<div class="home"><div class="hin">${SR?`<button class="mic" id="mic">${micSvg}<span>לספר מה יש בבית</span></button>`:""}
+<p>${SR?"או לכתוב":"אפשר לכתוב, או ללחוץ על המיקרופון במקלדת ולהגיד"}: חלבונים, ירקות, תבלינים ורטבים. מלח, פלפל שחור, שמן, שמן זית ומים נחשבים כאילו יש.</p>
+<textarea id="htx" placeholder="חזה עוף, אורז, שום, רוטב סויה, פפריקה" enterkeyhint="done"></textarea>
+<div class="row2"><button class="btn pri" id="hadd">הוספה</button>${pantry.length?`<button class="btn" id="hclr">ניקוי הכול</button>`:""}</div>
+${hmsg?`<p class="hmsg" role="status">${esc(hmsg)}</p>`:""}
+${pantry.length?`<div class="pan">${pantry.map((p,i)=>`<button data-pi="${i}" aria-label="הסרת ${esc(p)}">${esc(p)}${xs}</button>`).join("")}</div>`:""}</div>
+${pantry.length?grp("אפשר להכין עכשיו",now)+grp("חסר מצרך אחד",res.filter(x=>x.miss.length===1))+grp("חסרים 2 או 3",res.filter(x=>x.miss.length>1)):""}</div>`;
+ const tx=document.getElementById("htx");
+ document.getElementById("hadd").addEventListener("click",()=>addPantry(tx.value));
+ tx.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();addPantry(tx.value)}});
+ const hc=document.getElementById("hclr");if(hc){let ct=0;hc.addEventListener("click",()=>{if(!ct){hc.textContent="בטוח? לחיצה נוספת";ct=setTimeout(()=>{ct=0;hc.textContent="ניקוי הכול"},3000);return}clearTimeout(ct);pantry=[];savePan();hmsg="";renderHome()})}
+ g.querySelectorAll("[data-pi]").forEach(b=>b.addEventListener("click",()=>{pantry.splice(+b.dataset.pi,1);savePan();renderHome()}));
+ const mb=document.getElementById("mic");if(mb)mb.addEventListener("click",()=>{
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang="he-IL";rec.interimResults=true;rec.continuous=true;let fin="";
+  mb.classList.add("rec");mb.querySelector("span").textContent="מקשיב. לחיצה לסיום";
+  rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+" ";else it+=t}tx.value=(fin+it).trim()};
+  rec.onerror=e=>{hmsg=e.error==="not-allowed"||e.error==="service-not-allowed"?"אין הרשאה למיקרופון. אפשר לאשר בהגדרות, או לכתוב":"ההקלטה נעצרה. אפשר לנסות שוב או לכתוב"};
+  rec.onend=()=>{rec=null;const t=tx.value;if(t.trim())addPantry(t);else renderHome()};
+  try{rec.start()}catch(e){rec=null;hmsg="ההקלטה לא זמינה כאן. אפשר לכתוב";renderHome()}});
 }
 
 /* recipe screen (js) */
