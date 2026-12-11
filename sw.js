@@ -1,6 +1,6 @@
 // Offline support: app files network-first with a 3 s timeout (then cache), photos and fonts cache-first.
-const APP = "recipes-app-v5", MEDIA = "recipes-media-v5";
-const SHELL = ["./", "index.html", "data.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const APP = "recipes-app-v6", MEDIA = "recipes-media-v6";
+const SHELL = ["./", "index.html", "data.js", "rank.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== APP && k !== MEDIA).map(k => caches.delete(k)))).then(() => self.clients.claim()));

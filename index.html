@@ -187,6 +187,9 @@ body.shopv .appbar .row,body.shopv .appbar .active,body.shopv .note,body.shopv .
 .hmsg{font-size:14px;color:var(--mut);margin:0}
 .miss{margin:2px 0 0;font-size:13.5px;line-height:1.4;color:#ffb02e}
 .miss.ok{color:var(--pr)}
+.miss.soft{color:var(--mut)}
+.rare{display:inline-block;margin-inline-start:6px;font-size:12px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;vertical-align:2px;background:rgba(255,176,46,.14);color:#ffb02e}
+.rare.r5{background:rgba(255,77,46,.16);color:#ff8a70}
 
 /* filter sheet (css) */
 dialog.fs{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:86dvh;border-radius:22px 22px 0 0;background:var(--sheet);color:var(--ink);box-shadow:0 -10px 40px rgba(43,36,32,.25);overflow:hidden}
@@ -347,6 +350,7 @@ body.open .cookbar{display:flex;gap:10px;align-items:center}
 </dialog>
 
 <script src="data.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 const M={none:`בלי בישול`,pan:`מחבת`,ninja:`נינג'ה`,oven:`תנור`,deep:`שמן עמוק`,shallow:`שמן רדוד`,pot:`סיר`};
@@ -513,27 +517,30 @@ function parsePantry(text){const found=[],left=[];
   while(i<ws.length){if(/^ו?(יש|לי|גם|עוד|קצת|הרבה|של|את|בבית|אצלי|במקרר|בארון|במזווה|וגם|ו)$/.test(raw[i])){i++;continue}const m=VOC.find(v=>v.s.every((x,j)=>ws[i+j]===x));if(m){found.push(ALIAS[m.p]||m.p);i+=m.s.length;hit=1}else{left.push(raw[i]);i++}}
   if(!hit&&raw.length&&raw.length<=3&&/[,\n]/.test(text)){found.push(raw.join(" "));left.splice(left.length-raw.length)}});
  return{found:[...new Set(found)],left}}
-function needs(r){const miss=[];let have=0,need=0;
- r.ing.forEach(([,it])=>it.forEach(([,t,o])=>{if(o)return;const c=canon(t),A=alts(c);if(!c||A.some(a=>STAPLE.test(a)))return;need++;
+const RK=c=>{const A=alts(c).map(a=>RANK[a]||RANK[c]||[3,"f"]);return[Math.min(...A.map(x=>x[0])),A.some(x=>x[1]==="m")?"m":"f"]};
+const LV=["","בסיסי","נפוץ","בינוני","מיוחד","נדיר"];
+function needs(r){const miss=[],must=[],soft=[];let have=0,need=0;const NS=new Set(tok(r.n).map(stem));const inName=c=>alts(c).some(a=>{const w=a.split(" ")[0];return w.length>2&&NS.has(stem(w))});
+ r.ing.forEach(([,it])=>it.forEach(([,t,o])=>{if(o)return;const c=canon(t),A=alts(c);if(!c||A.some(a=>STAPLE.test(a)))return;const [lv,k]=RK(c);if(lv<=1)return;need++;
   const ok=A.some(a=>{const cw=a.split(" "),cs=new Set(cw.map(stem));return pantry.some(p=>{const ps=p.split(" ").map(stem);if(MOD.has(cw[0])&&!ps.includes(stem(cw[0])))return false;return ps.every(x=>cs.has(x))})});
-  if(ok)have++;else miss.push(c)}));
- return{have,need,miss:[...new Set(miss)]}}
+  if(ok)have++;else{miss.push(c);(k==="m"||lv>=4||inName(c)?must:soft).push(lv>=4?c+" ("+LV[lv]+")":c)}}));
+ return{have,need,miss:[...new Set(miss)],must:[...new Set(must)],soft:[...new Set(soft)]}}
 const micSvg=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,hmsg="";
 function addPantry(text){const {found,left}=parsePantry(text);pantry=[...new Set([...pantry,...found])];savePan();
  hmsg=found.length?(left.length?"לא זיהיתי: "+left.join(", "):""):(String(text).trim()?"לא זיהיתי מצרכים. אפשר לכתוב עם פסיקים, למשל: חזה עוף, אורז, שום":"");renderHome()}
 function renderHome(){const g=document.getElementById("grid");
- const res=pantry.length?R.map(r=>({r,...needs(r)})).filter(x=>x.have>0&&x.miss.length<=3).sort((a,b)=>a.miss.length-b.miss.length||b.have/b.need-a.have/a.need):[];
- const now=res.filter(x=>!x.miss.length);
+ const res=pantry.length?R.map(r=>({r,...needs(r)})).filter(x=>x.have>0&&x.must.length<=3&&x.soft.length<=4).sort((a,b)=>a.must.length-b.must.length||a.soft.length-b.soft.length||b.have/b.need-a.have/a.need):[];
+ const now=res.filter(x=>!x.must.length&&x.soft.length<=2);
  document.getElementById("count").textContent=pantry.length?(now.length?now.length+" אפשר להכין":"עוד אין מנה מלאה"):"";
- const grp=(t,xs)=>xs.length?`<div class="shh in"><h2>${t}</h2></div><div class="rows">${xs.slice(0,14).map(x=>rowC(x.r,x.miss.length?`<p class="miss">חסר: ${esc(x.miss.join(", "))}</p>`:`<p class="miss ok">יש הכול</p>`)).join("")}</div>`:"";
+ const line=x=>(x.must.length?`<p class="miss">חסר: ${esc(x.must.join(", "))}</p>`:"")+(x.soft.length?`<p class="miss soft">אפשר בלי: ${esc(x.soft.join(", "))}</p>`:"")+(!x.must.length&&!x.soft.length?`<p class="miss ok">יש הכול</p>`:"");
+ const grp=(t,xs)=>xs.length?`<div class="shh in"><h2>${t}</h2></div><div class="rows">${xs.slice(0,14).map(x=>rowC(x.r,line(x))).join("")}</div>`:"";
  g.innerHTML=`<div class="home"><div class="hin">${SR?`<button class="mic" id="mic">${micSvg}<span>לספר מה יש בבית</span></button>`:""}
-<p>${SR?"או לכתוב":"אפשר לכתוב, או ללחוץ על המיקרופון במקלדת ולהגיד"}: חלבונים, ירקות, תבלינים ורטבים. מלח, פלפל שחור, שמן, שמן זית ומים נחשבים כאילו יש.</p>
+<p>${SR?"או לכתוב":"אפשר לכתוב, או ללחוץ על המיקרופון במקלדת ולהגיד"}: חלבונים, ירקות, תבלינים ורטבים. בסיסיים כמו מלח, פלפל, סוכר, קמח, שמן ותבלינים יבשים נפוצים נחשבים כאילו יש. עיקר המנה ומצרכים מיוחדים הם חובה, ותבלין נפוץ שחסר אפשר לדלג עליו.</p>
 <textarea id="htx" placeholder="חזה עוף, אורז, שום, רוטב סויה, פפריקה" enterkeyhint="done"></textarea>
 <div class="row2"><button class="btn pri" id="hadd">הוספה</button>${pantry.length?`<button class="btn" id="hclr">ניקוי הכול</button>`:""}</div>
 ${hmsg?`<p class="hmsg" role="status">${esc(hmsg)}</p>`:""}
 ${pantry.length?`<div class="pan">${pantry.map((p,i)=>`<button data-pi="${i}" aria-label="הסרת ${esc(p)}">${esc(p)}${xs}</button>`).join("")}</div>`:""}</div>
-${pantry.length?grp("אפשר להכין עכשיו",now)+grp("חסר מצרך אחד",res.filter(x=>x.miss.length===1))+grp("חסרים 2 או 3",res.filter(x=>x.miss.length>1)):""}</div>`;
+${pantry.length?grp("אפשר להכין עכשיו",now)+grp("חסר מצרך חובה אחד",res.filter(x=>x.must.length===1))+grp("חסרים 2 או 3 מצרכי חובה",res.filter(x=>x.must.length>1)):""}</div>`;
  const tx=document.getElementById("htx");
  document.getElementById("hadd").addEventListener("click",()=>addPantry(tx.value));
  tx.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();addPantry(tx.value)}});
@@ -557,7 +564,7 @@ function detail(r){
  if(mine.length){if(!st[tk]){st[tk]=Date.now();save()}else if(Date.now()-st[tk]>12*36e5){mine.forEach(k=>delete st[k]);delete st[tk];save()}}
  const b0=baseN(r),inShop=shop.find(x=>x.id===r.id);let pn=PORT[r.id]||(inShop?inShop.n:b0);const f0=pn/b0;
  let n=0;
- const ing=r.ing.map(([g,items])=>`<li class="grp2">${esc(g)}</li>`+items.map(([q,t,o])=>{const id=r.id+"-i"+(n++);return `<li><label class="ck"><input type="checkbox" data-id="${id}"${st[id]?" checked":""}><span><span class="q" data-q="${esc(q)}">${esc(scaleQ(q,f0))}</span> ${esc(t)}${o?`<span class="opt">(${esc(o)})</span>`:""}</span></label></li>`}).join("")).join("");
+ const ing=r.ing.map(([g,items])=>`<li class="grp2">${esc(g)}</li>`+items.map(([q,t,o])=>{const id=r.id+"-i"+(n++);return `<li><label class="ck"><input type="checkbox" data-id="${id}"${st[id]?" checked":""}><span><span class="q" data-q="${esc(q)}">${esc(scaleQ(q,f0))}</span> ${esc(t)}${o?`<span class="opt">(${esc(o)})</span>`:""}${(l=>l>=4?`<span class="rare r${l}">${LV[l]}</span>`:"")(RK(canon(t))[0])}</span></label></li>`}).join("")).join("");
  const steps=r.st.map(([h,t,k],i)=>{const id=r.id+"-s"+i;return `<li tabindex="0" role="checkbox" data-id="${id}" class="${st[id]?"done":""}" aria-checked="${!!st[id]}"><b class="h">${esc(h)}</b>${esc(t)}${k?`<div class="key"><strong>${esc(k[0])}</strong> ${esc(k[1])}</div>`:""}</li>`}).join("");
  const src=r.src&&r.src.site!=="Wikimedia Commons"?`<p class="serv">המתכון המקורי: <a href="${esc(r.src.url)}" target="_blank" rel="noopener">${esc(r.src.title)}</a>, ${esc(r.src.site)}${r.src.count?`, דירוג ${esc(r.src.rating)} מ־${Number(r.src.count).toLocaleString("he-IL")} מדרגים`:""}</p>`:"";
  d.innerHTML=`<div class="dhero">${img(r)}<button class="fab bk" id="back" aria-label="חזרה לרשימה">${chev}</button><button class="fab hrt" id="fav" aria-pressed="${fav.has(r.id)}" aria-label="שמירה במועדפים">${heart}</button></div>
