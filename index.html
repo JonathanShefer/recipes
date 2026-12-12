@@ -84,7 +84,10 @@ main{padding:16px 0 32px}
 .sc{display:block;text-decoration:none;color:inherit;transition:transform .14s var(--ease)}
 .sc:active{transform:scale(.97)}
 .ph{position:relative;overflow:hidden;background:var(--ph);border-radius:16px}
-.ph img{width:100%;height:100%;object-fit:cover;transition:scale .5s var(--ease)}
+.ph img{width:100%;height:100%;object-fit:cover;transition:scale .5s var(--ease),opacity .35s var(--ease)}
+.ph img[loading]:not(.ld){opacity:0}
+.ph:has(img[loading]:not(.ld))::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%) 0 0/250% 100%;animation:shim 1.3s linear infinite}
+@keyframes shim{to{background-position:-250% 0}}
 .noimg{background:var(--ph)}
 .sc h3{font:700 17px/1.25 var(--text);color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pill{display:inline-block;font-size:13px;font-weight:600;line-height:1;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
@@ -233,6 +236,9 @@ body.open #list,body.open .appbar,body.open .tabs{display:none}
 body.open main{padding-top:0}
 body.open{padding-bottom:calc(76px + var(--sb))}
 @keyframes push{from{opacity:0;translate:0 14px}}
+html.vt body.open #detail{animation:none}
+::view-transition-group(vtimg){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
 .dhero{position:relative;margin-inline:calc(-1*max(4vw,16px));background:var(--ph)}
 .dhero img{width:100%;aspect-ratio:16/10;max-height:36vh;object-fit:cover}
 .fab{position:absolute;top:calc(12px + var(--st));width:44px;height:44px;border-radius:50%;border:0;background:rgba(10,10,10,.58);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.35);display:grid;place-content:center;cursor:pointer;color:#fff;transition:transform .1s var(--ease)}
@@ -291,9 +297,9 @@ ol.steps b.h{display:block;font-weight:600;font-size:17px;margin-bottom:2px}
 .tip b{color:var(--ink);font-weight:600}
 .cookbar{display:none;position:fixed;inset-inline:0;bottom:0;z-index:20;padding:10px max(4vw,16px) calc(10px + var(--sb));background:color-mix(in srgb,var(--sheet) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 body.open .cookbar{display:flex;gap:10px;align-items:center}
-.cookbar .btn{min-height:48px;display:inline-flex;align-items:center;gap:8px;font-size:16px}
+.cookbar .btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:16px;white-space:nowrap}
 .cookbar #cook{flex:1;justify-content:center}
-.cookbar #stepgo{flex:0 0 auto}
+.cookbar #stepgo{flex:1.3}
 #cm{position:fixed;inset:0;z-index:40;background:var(--paper);display:flex;flex-direction:column;padding:calc(10px + var(--st)) max(5vw,18px) calc(14px + var(--sb))}
 #cm[hidden]{display:none}
 .cmtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
@@ -369,7 +375,7 @@ body.open .cookbar{display:flex;gap:10px;align-items:center}
 <button data-v="shop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2l2 10h10l2-7H7"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>קניות<span class="bdg" id="shopn"></span></button>
 </nav>
 
-<div class="cookbar"><button class="btn" id="cook" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="cookt">מצב בישול: המסך יישאר דלוק</span></button><button class="btn" id="stepgo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>צעד אחר צעד</button></div>
+<div class="cookbar"><button class="btn" id="cook" aria-pressed="false" aria-label="מצב בישול: המסך יישאר דלוק"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="cookt">מסך דלוק</span></button><button class="btn" id="stepgo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>צעד אחר צעד</button></div>
 <div id="cm" role="dialog" aria-modal="true" aria-labelledby="cmh" hidden><div class="cmtop"><button class="cmx" id="cmx" aria-label="יציאה ממצב צעד אחר צעד"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="cmn" aria-live="polite"></span></div><div class="cmbar"><i id="cmp"></i></div><div class="cmbody" id="cmb"></div><div class="cmnav"><button class="btn" id="cmprev">הקודם</button><button class="btn pri" id="cmnext">הבא</button></div></div>
 
 <dialog class="fs" id="fs" aria-labelledby="fsh">
@@ -386,7 +392,7 @@ body.open .cookbar{display:flex;gap:10px;align-items:center}
 const M={none:`בלי בישול`,pan:`מחבת`,ninja:`נינג'ה`,oven:`תנור`,deep:`שמן עמוק`,shallow:`שמן רדוד`,pot:`סיר`};
 const tot=r=>r.prep+(r.wait||0)+r.cook;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const img=(r,lazy)=>`<img src="${esc(r.img)}" alt="${esc(r.n)}" width="960" height="720"${lazy?' loading="lazy" decoding="async"':''} onerror="this.parentNode.classList.add('noimg');this.remove()">`;
+const img=(r,lazy)=>`<img src="${esc(r.img)}" alt="${esc(r.n)}" width="960" height="720"${lazy?' loading="lazy" decoding="async" onload="this.classList.add(\'ld\')"':''} onerror="this.parentNode.classList.add('noimg');this.remove()">`;
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let st=ls("recipes-v2",{});const save=()=>lsSet("recipes-v2",st);
@@ -698,7 +704,7 @@ ${r.ahead?`<div class="ahead"><b>מראש:</b> ${esc(r.ahead)}</div>`:""}
 /* cooking mode: keep the screen on */
 const cook=document.getElementById("cook");let lock=null,wantLock=false;
 if(!("wakeLock" in navigator))cook.remove();
-const setCook=on=>{wantLock=on;cook.setAttribute("aria-pressed",on);document.getElementById("cookt").textContent=on?"מצב בישול פעיל: המסך דלוק":"מצב בישול: המסך יישאר דלוק"};
+const setCook=on=>{wantLock=on;cook.setAttribute("aria-pressed",on);document.getElementById("cookt").textContent=on?"המסך דלוק ✓":"מסך דלוק"};
 const getLock=async()=>{try{lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}catch(e){setCook(false)}};
 cook.addEventListener("click",async()=>{if(wantLock){setCook(false);if(lock)lock.release()}else{setCook(true);await getLock()}});
 document.addEventListener("visibilitychange",()=>{if(wantLock&&!lock&&document.visibilityState==="visible")getLock()});
@@ -727,7 +733,10 @@ document.getElementById("cred").innerHTML=R.map(r=>r.src?`<li>${esc(r.n)}: <a hr
 
 /* routing */
 let ly=0,prevId="";
-document.getElementById("grid").addEventListener("click",e=>{const a=e.target.closest("a.sc");if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();history.pushState({app:1},"",a.getAttribute("href"));route()});
+document.getElementById("grid").addEventListener("click",e=>{const a=e.target.closest("a.sc");if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();const go=()=>{history.pushState({app:1},"",a.getAttribute("href"));route()};
+ const im=a.querySelector(".ph img");if(!document.startViewTransition||!im||matchMedia("(prefers-reduced-motion:reduce)").matches){go();return}
+ im.style.viewTransitionName="vtimg";document.documentElement.classList.add("vt");
+ document.startViewTransition(()=>{im.style.viewTransitionName="";go();const h=document.querySelector(".dhero img");if(h)h.style.viewTransitionName="vtimg"}).finished.finally(()=>{document.documentElement.classList.remove("vt");const h=document.querySelector(".dhero img");if(h)h.style.viewTransitionName=""})});
 function route(){cmClose();const id=location.hash.slice(1);const r=R.find(x=>x.id===id);
  const was=document.body.classList.contains("open");
  if(r&&!was){ly=window.scrollY;prevId=r.id}
