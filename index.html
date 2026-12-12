@@ -499,7 +499,7 @@ fs.addEventListener("close",()=>document.getElementById("ofs").focus({preventScr
 /* tabs */
 const tabs=document.querySelector(".tabs"),pos={all:0,mp:0,fav:0,shop:0,home:0};
 const syncTabs=()=>{tabs.querySelectorAll("button").forEach(b=>{if(b.dataset.v===F.v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});document.getElementById("vt").textContent=VT[F.v]};
-tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(F.v===b.dataset.v){window.scrollTo({top:0,behavior:"smooth"});return}pos[F.v]=window.scrollY;F.v=b.dataset.v;syncTabs();saveF();list();window.scrollTo(0,pos[F.v]||0)});
+tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;stopRec();if(F.v===b.dataset.v){window.scrollTo({top:0,behavior:"smooth"});return}pos[F.v]=window.scrollY;F.v=b.dataset.v;syncTabs();saveF();list();window.scrollTo(0,pos[F.v]||0)});
 
 /* search */
 const qEl=document.getElementById("q");
@@ -672,6 +672,8 @@ function homeResults(pan=pantry){if(!pan.length)return[[],[],[]];const G=[[],[],
  return G}
 const micSvg=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,hmsg="";
+// stop listening without waiting for onend: iOS Safari often never fires it after stop()
+function stopRec(){if(!rec)return;const r=rec;rec=null;r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}}
 let panNew=[];
 function addPantry(text){const {found,left}=parsePantry(text);panNew=found.filter(x=>!pantry.includes(x));if(panNew.length)buzz(12);pantry=[...new Set([...pantry,...found])];savePan();
  hmsg=found.length?(left.length?"לא זיהיתי: "+left.join(", "):""):(String(text).trim()?"לא זיהיתי מצרכים. אפשר לכתוב עם פסיקים, למשל: חזה עוף, אורז, שום":"");renderHome()}
@@ -695,13 +697,13 @@ ${any?grp("יש הכול, אפשר להתחיל",G[0])+grp("כנראה יש לך
  const hc=document.getElementById("hclr");if(hc){let ct=0;hc.addEventListener("click",()=>{if(!ct){hc.textContent="בטוח? עוד לחיצה";ct=setTimeout(()=>{ct=0;hc.textContent="להתחיל מחדש"},3000);return}clearTimeout(ct);pantry=[];savePan();hmsg="";renderHome()})}
  g.querySelectorAll("[data-pi]").forEach(b=>b.addEventListener("click",()=>{pantry.splice(+b.dataset.pi,1);savePan();renderHome()}));
  const mb=document.getElementById("mic");if(mb)mb.addEventListener("click",()=>{
-  if(rec){rec.stop();return}
-  rec=new SR();rec.lang="he-IL";rec.interimResults=true;rec.continuous=true;let fin="";
+  if(rec){stopRec();const t=tx.value;if(t.trim())addPantry(t);else renderHome();return}
+  const me=new SR();rec=me;me.lang="he-IL";me.interimResults=true;me.continuous=true;let fin="";
   mb.classList.add("rec");mb.querySelector("span").textContent="מקשיב. לוחצים כשסיימת";
-  rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+" ";else it+=t}tx.value=(fin+it).trim()};
-  rec.onerror=e=>{hmsg=e.error==="not-allowed"||e.error==="service-not-allowed"?"אין הרשאה למיקרופון. אפשר לאשר בהגדרות, או לכתוב":"ההקלטה נעצרה. אפשר לנסות שוב או לכתוב"};
-  rec.onend=()=>{rec=null;const t=tx.value;if(t.trim())addPantry(t);else renderHome()};
-  try{rec.start()}catch(e){rec=null;hmsg="ההקלטה לא זמינה כאן. אפשר לכתוב";renderHome()}});
+  me.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+" ";else it+=t}tx.value=(fin+it).trim()};
+  me.onerror=e=>{if(rec!==me)return;hmsg=e.error==="not-allowed"||e.error==="service-not-allowed"?"אין הרשאה למיקרופון. אפשר לאשר בהגדרות, או לכתוב":"ההקלטה נעצרה. אפשר לנסות שוב או לכתוב";stopRec();renderHome()};
+  me.onend=()=>{if(rec!==me)return;rec=null;const t=tx.value;if(t.trim())addPantry(t);else renderHome()};
+  try{me.start()}catch(e){rec=null;hmsg="ההקלטה לא זמינה כאן. אפשר לכתוב";renderHome()}});
 }
 
 /* recipe screen (js) */
@@ -747,7 +749,7 @@ if(!("wakeLock" in navigator))cook.remove();
 const setCook=on=>{wantLock=on;cook.setAttribute("aria-pressed",on);document.getElementById("cookt").textContent=on?"המסך נשאר דלוק":"מסך דלוק"};
 const getLock=async()=>{try{lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}catch(e){setCook(false)}};
 cook.addEventListener("click",async()=>{if(wantLock){setCook(false);if(lock)lock.release()}else{setCook(true);await getLock()}});
-document.addEventListener("visibilitychange",()=>{if(wantLock&&!lock&&document.visibilityState==="visible")getLock()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")stopRec();if(wantLock&&!lock&&document.visibilityState==="visible")getLock()});
 
 /* step-by-step: one big step per screen; "next" marks the step done */
 const cm=document.getElementById("cm"),cmb=document.getElementById("cmb");let ci=0,cmFrom=null;
