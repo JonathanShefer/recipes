@@ -187,6 +187,8 @@ body.shopv .appbar .row,body.shopv .appbar .active,body.shopv .note,body.shopv .
 .hin .row2{display:flex;gap:8px}
 .hin .row2 .btn{flex:1}
 .pan{display:flex;flex-wrap:wrap;gap:8px}
+.pan button.nw{animation:pop .36s var(--ease) both;animation-delay:var(--d)}
+@keyframes pop{from{opacity:0;scale:.6}}
 .pan button{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:4px 8px 4px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:600 15px var(--text);cursor:pointer}
 .pan svg{width:16px;height:16px;color:var(--mut)}
 .hmsg{font-size:14px;color:var(--mut);margin:0}
@@ -244,6 +246,8 @@ html.vt body.open #detail{animation:none}
 .fab{position:absolute;top:calc(12px + var(--st));width:44px;height:44px;border-radius:50%;border:0;background:rgba(10,10,10,.58);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.35);display:grid;place-content:center;cursor:pointer;color:#fff;transition:transform .1s var(--ease)}
 .fab:active{transform:scale(.92)}
 .fab.bk{inset-inline-start:max(4vw,16px)}
+.dhero::after{content:"";position:absolute;inset:0 0 auto;height:calc(var(--st) + 80px);background:linear-gradient(rgba(0,0,0,.5),transparent);pointer-events:none}
+.dhero .fab{z-index:1}
 .fab.hrt{inset-inline-end:max(4vw,16px)}
 .fab.hrt[aria-pressed=true]{color:var(--acc)}
 .fab.hrt[aria-pressed=true] svg{fill:currentColor}
@@ -315,6 +319,14 @@ body.open .cookbar{display:flex;gap:10px;align-items:center}
 @keyframes cmin{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.cmbody.in{animation:none}.cmbar i{transition:none}}
 .cmnav{display:flex;gap:12px;padding-top:14px}
+.cmdone{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.cmok{width:84px;height:84px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;margin-bottom:10px;animation:pop .45s var(--ease) both}
+.cmok .i{width:44px;height:44px;stroke-width:2.6}
+.cmdone p{color:var(--ink2);margin-bottom:18px!important}
+#cmfav{display:inline-flex;align-items:center;gap:8px;min-height:48px;font-size:17px}
+#cmfav svg{width:20px;height:20px}
+#cmfav[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+#cmfav[aria-pressed=true] svg{fill:currentColor}
 .cmnav .btn{flex:1;min-height:56px;font-size:18px;justify-content:center;display:inline-flex;align-items:center}
 .cmnav .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .cmnav .btn:disabled{opacity:.4}
@@ -396,6 +408,7 @@ const img=(r,lazy)=>`<img src="${esc(r.img)}" alt="${esc(r.n)}" width="960" heig
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let st=ls("recipes-v2",{});const save=()=>lsSet("recipes-v2",st);
+const buzz=(p=10)=>{try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 const fav=new Set(ls("recipes-fav",[]));const saveFav=()=>lsSet("recipes-fav",[...fav]);
 const heart=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
 /* quantities: parse, scale, format */
@@ -549,7 +562,7 @@ function renderShop(){const g=document.getElementById("grid");
  g.innerHTML=`<div class="shop"><div class="rcp">${shop.map(({id,n})=>{const r=R.find(x=>x.id===id);return `<span class="rc"><a href="#${id}">${esc(r.n)} · ${n} ${esc(servWord(r))}</a><button data-rm="${id}" aria-label="הסרת ${esc(r.n)} מהרשימה">${xs}</button></span>`}).join("")}</div>
 <div class="acts">${navigator.share?`<button class="btn" id="shshare">שיתוף הרשימה</button>`:`<button class="btn" id="shcopy">העתקת הרשימה</button>`}<button class="btn" id="shclr">ניקוי הרשימה</button></div>
 ${AO.map(a=>{const its=items.filter(i=>i.ai===a);return its.length?`<div class="sheet"><h3 class="ai">${a}<span>${its.length}</span></h3><ul class="ing">${its.map(i=>`<li class="${shopCk.has(i.k)?"dn":""}"><label class="ck"><input type="checkbox" data-k="${esc(i.k)}"${shopCk.has(i.k)?" checked":""}><span>${i.qty?`<span class="q">${esc(i.qty)}</span> `:""}${esc(i.t)}${i.o?`<span class="opt">(רשות)</span>`:""}${shop.length>1?`<span class="from">${esc(i.from.join(", "))}</span>`:""}</span></label></li>`).join("")}</ul></div>`:""}).join("")}</div>`;
- g.querySelectorAll("input[data-k]").forEach(c=>c.addEventListener("change",()=>{c.checked?shopCk.add(c.dataset.k):shopCk.delete(c.dataset.k);saveCk();c.closest("li").classList.toggle("dn",c.checked);const l=shopItems().filter(i=>!shopCk.has(i.k)).length;document.getElementById("count").textContent=l?l+" לקנות":"הכול נקנה"}));
+ g.querySelectorAll("input[data-k]").forEach(c=>c.addEventListener("change",()=>{c.checked?shopCk.add(c.dataset.k):shopCk.delete(c.dataset.k);saveCk();if(c.checked)buzz();c.closest("li").classList.toggle("dn",c.checked);const l=shopItems().filter(i=>!shopCk.has(i.k)).length;document.getElementById("count").textContent=l?l+" לקנות":"הכול נקנה"}));
  g.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{shop=shop.filter(x=>x.id!==b.dataset.rm);saveShop();renderShop()}));
  const txt=()=>"רשימת קניות\n"+shopItems().filter(i=>!shopCk.has(i.k)).map(i=>"- "+(i.qty?i.qty+" ":"")+i.t).join("\n");
  const sh=document.getElementById("shshare");if(sh)sh.addEventListener("click",()=>navigator.share({text:txt()}).catch(()=>{}));
@@ -633,9 +646,10 @@ function homeResults(pan=pantry){if(!pan.length)return[[],[],[]];const G=[[],[],
  return G}
 const micSvg=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,hmsg="";
-function addPantry(text){const {found,left}=parsePantry(text);pantry=[...new Set([...pantry,...found])];savePan();
+let panNew=[];
+function addPantry(text){const {found,left}=parsePantry(text);panNew=found.filter(x=>!pantry.includes(x));if(panNew.length)buzz(12);pantry=[...new Set([...pantry,...found])];savePan();
  hmsg=found.length?(left.length?"לא זיהיתי: "+left.join(", "):""):(String(text).trim()?"לא זיהיתי מצרכים. אפשר לכתוב עם פסיקים, למשל: חזה עוף, אורז, שום":"");renderHome()}
-function renderHome(){const g=document.getElementById("grid");
+function renderHome(){const g=document.getElementById("grid");setTimeout(()=>{panNew=[]},0);
  const G=homeResults(),any=G.some(x=>x.length);
  document.getElementById("count").textContent=pantry.length?(G[0].length?G[0].length+" אפשר להכין":"עוד אין מנה מלאה"):"";
  const TG=l=>l>=4?"r":l===3?"o":"y";
@@ -646,7 +660,7 @@ function renderHome(){const g=document.getElementById("grid");
 <textarea id="htx" placeholder="חזה עוף, אורז, שום, רוטב סויה, פפריקה" enterkeyhint="done"></textarea>
 <div class="row2"><button class="btn pri" id="hadd">הוספה</button>${pantry.length?`<button class="btn" id="hclr">ניקוי הכול</button>`:""}</div>
 ${hmsg?`<p class="hmsg" role="status">${esc(hmsg)}</p>`:""}
-${pantry.length?`<div class="pan">${pantry.map((p,i)=>`<button data-pi="${i}" aria-label="הסרת ${esc(p)}">${esc(p)}${xs}</button>`).join("")}</div>`:""}</div>
+${pantry.length?`<div class="pan">${pantry.map((p,i)=>`<button data-pi="${i}"${panNew.includes(p)?` class="nw" style="--d:${panNew.indexOf(p)*90}ms"`:""} aria-label="הסרת ${esc(p)}">${esc(p)}${xs}</button>`).join("")}</div>`:""}</div>
 ${any?`<p class="lgd">מה שלא אמרת: <span class="mt y">נפוץ</span><span class="mt o">בינוני</span><span class="mt r">נדיר</span></p>`:pantry.length?`<p class="hmsg">אין עדיין מנה שמתאימה. אפשר להוסיף עוד מצרכים</p>`:""}
 ${any?grp("יש הכול",G[0])+grp("כנראה יש",G[1])+grp("חסרים מצרכים",G[2]):""}</div>`;
  const tx=document.getElementById("htx");
@@ -689,16 +703,16 @@ ${r.ahead?`<div class="ahead"><b>מראש:</b> ${esc(r.ahead)}</div>`:""}
  const syncShopBtn=()=>{const e=shop.find(x=>x.id===r.id);ts.textContent=!e?"הוספה לרשימת קניות":e.n===pn?"ברשימת הקניות, לחיצה להסרה":"עדכון הכמות ברשימת הקניות";d.querySelector("#toshop").classList.toggle("on",!!e&&e.n===pn)};
  const setN=v=>{pn=Math.max(1,Math.min(b0*4,v));PORT[r.id]=pn;sv.textContent=pn+" "+w;sm.disabled=pn<=1;const f=pn/b0;d.querySelectorAll(".ing .q[data-q]").forEach(x=>{x.textContent=scaleQ(x.dataset.q,f);x.classList.toggle("sc2",f!==1)});syncShopBtn()};
  setN(pn);sm.addEventListener("click",()=>setN(pn-1));d.querySelector("#sp").addEventListener("click",()=>setN(pn+1));
- d.querySelector("#toshop").addEventListener("click",()=>{const e=shop.find(x=>x.id===r.id);if(e&&e.n===pn)shop=shop.filter(x=>x.id!==r.id);else if(e)e.n=pn;else shop.push({id:r.id,n:pn});saveShop();syncShopBtn()});
+ d.querySelector("#toshop").addEventListener("click",()=>{const e=shop.find(x=>x.id===r.id);if(e&&e.n===pn)shop=shop.filter(x=>x.id!==r.id);else if(e)e.n=pn;else{shop.push({id:r.id,n:pn});buzz(15)}saveShop();syncShopBtn()});
  const prog=()=>{const k=d.querySelectorAll("ol.steps li.done").length;d.querySelectorAll("[data-prog]").forEach(x=>x.textContent=k?k+"/"+r.st.length:"")};prog();
  const cols=d.querySelector(".cols"),seg=d.querySelector(".seg");
  seg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cols.dataset.show=b.dataset.p;seg.querySelectorAll("button").forEach(x=>{x.setAttribute("aria-selected",x===b);x.tabIndex=x===b?0:-1});const y=seg.getBoundingClientRect().top+window.scrollY-8;if(window.scrollY>y)window.scrollTo(0,y)});
  seg.addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();const o=[...seg.querySelectorAll("button")].find(x=>x.getAttribute("aria-selected")!=="true");if(o){o.click();o.focus()}});
- d.querySelectorAll("input[data-id]").forEach(c=>c.addEventListener("change",()=>{st[c.dataset.id]=c.checked;st[tk]=Date.now();save()}));
+ d.querySelectorAll("input[data-id]").forEach(c=>c.addEventListener("change",()=>{st[c.dataset.id]=c.checked;st[tk]=Date.now();save();if(c.checked)buzz()}));
  d.querySelectorAll("ol.steps li").forEach(li=>{const tog=()=>{const v=!st[li.dataset.id];st[li.dataset.id]=v;st[tk]=Date.now();li.classList.toggle("done",v);li.setAttribute("aria-checked",v);save();prog()};li.addEventListener("click",tog);li.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();tog()}})});
  const rb=d.querySelector("#reset");let rt=0;rb.addEventListener("click",()=>{if(!rt){rb.textContent="בטוח? לחיצה נוספת";rt=setTimeout(()=>{rt=0;rb.textContent="ניקוי סימונים"},3000);return}clearTimeout(rt);Object.keys(st).forEach(k=>{if(k.startsWith(r.id+"-"))delete st[k]});delete st[tk];save();detail(r)});
  d.querySelector("#back").addEventListener("click",()=>{if(history.state&&history.state.app)history.back();else{history.replaceState(null,"",location.pathname+location.search);route()}});
- d.querySelector("#fav").addEventListener("click",e=>{const b=e.currentTarget,on=!fav.has(r.id);on?fav.add(r.id):fav.delete(r.id);saveFav();b.setAttribute("aria-pressed",on);list()});
+ d.querySelector("#fav").addEventListener("click",e=>{const b=e.currentTarget,on=!fav.has(r.id);on?fav.add(r.id):fav.delete(r.id);saveFav();b.setAttribute("aria-pressed",on);if(on)buzz(15);list()});
 }
 
 /* cooking mode: keep the screen on */
@@ -711,7 +725,12 @@ document.addEventListener("visibilitychange",()=>{if(wantLock&&!lock&&document.v
 
 /* step-by-step: one big step per screen; "next" marks the step done */
 const cm=document.getElementById("cm"),cmb=document.getElementById("cmb");let ci=0,cmFrom=null;
-function cmShow(){const r=curR,n=r.st.length,[h,t,k]=r.st[ci];
+function cmShow(){const r=curR,n=r.st.length;
+ if(ci>=n){document.getElementById("cmn").textContent="סיימת";document.getElementById("cmp").style.width="100%";const f=fav.has(r.id);
+  cmb.innerHTML=`<div class="cmdone"><div class="cmok" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="cmh">בתיאבון!</h2><p>${esc(r.n)} מוכן.</p><button class="btn" id="cmfav" aria-pressed="${f}">${heart}<span>${f?"שמור במועדפים":"לשמור במועדפים"}</span></button></div>`;
+  document.getElementById("cmfav").addEventListener("click",e=>{const b=e.currentTarget,on=!fav.has(r.id);on?fav.add(r.id):fav.delete(r.id);saveFav();b.setAttribute("aria-pressed",on);b.querySelector("span").textContent=on?"שמור במועדפים":"לשמור במועדפים";if(on)buzz(15);list()});
+  cmb.classList.remove("in");void cmb.offsetWidth;cmb.classList.add("in");document.getElementById("cmprev").disabled=false;document.getElementById("cmnext").textContent="סגירה";return}
+ const [h,t,k]=r.st[ci];
  document.getElementById("cmn").textContent="צעד "+(ci+1)+" מתוך "+n;document.getElementById("cmp").style.width=((ci+1)/n*100)+"%";
  cmb.innerHTML=`<h2 id="cmh">${esc(h)}</h2><p>${esc(t)}</p>${k?`<div class="key"><strong>${esc(k[0])}</strong> ${esc(k[1])}</div>`:""}`;
  cmb.classList.remove("in");void cmb.offsetWidth;cmb.classList.add("in");cmb.scrollTop=0;
@@ -719,7 +738,7 @@ function cmShow(){const r=curR,n=r.st.length,[h,t,k]=r.st[ci];
 function cmOpen(){const r=curR;if(!r)return;const i=r.st.findIndex((_,j)=>!st[r.id+"-s"+j]);ci=i<0?0:i;cmFrom=document.activeElement;cm.hidden=false;document.body.style.overflow="hidden";cmShow();document.getElementById("cmnext").focus();
  if("wakeLock" in navigator&&!wantLock){setCook(true);getLock()}}
 function cmClose(){if(cm.hidden)return;cm.hidden=true;document.body.style.overflow="";if(curR&&document.body.classList.contains("open")){const y=window.scrollY;detail(curR);window.scrollTo(0,y)}const b=document.getElementById("stepgo");if(b)b.focus({preventScroll:true})}
-const cmNext=()=>{const r=curR;st[r.id+"-s"+ci]=true;st["t:"+r.id]=Date.now();save();if(ci<r.st.length-1){ci++;cmShow()}else cmClose()};
+const cmNext=()=>{const r=curR;if(ci>=r.st.length){cmClose();return}st[r.id+"-s"+ci]=true;st["t:"+r.id]=Date.now();save();ci++;buzz(ci>=r.st.length?[20,70,20]:10);cmShow()};
 const cmPrev=()=>{if(ci>0){ci--;cmShow()}};
 document.getElementById("stepgo").addEventListener("click",cmOpen);
 document.getElementById("cmx").addEventListener("click",cmClose);
