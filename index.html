@@ -167,6 +167,8 @@ body.shopv .appbar .row,body.shopv .appbar .active,body.shopv .note,body.shopv .
 .shop ul.ing{display:flex;flex-direction:column}
 .shop .ing li.dn{order:1}
 .shop .from{display:block;font-size:13px;color:var(--mut)}
+.shop h3.ai{display:flex;justify-content:space-between;align-items:center;margin:12px 0 2px;font:700 15px var(--text);color:var(--mut);letter-spacing:.01em}
+.shop h3.ai span{font-weight:600;font-variant-numeric:tabular-nums}
 
 /* what's at home */
 .home{display:flex;flex-direction:column;gap:14px}
@@ -291,6 +293,25 @@ ol.steps b.h{display:block;font-weight:600;font-size:17px;margin-bottom:2px}
 body.open .cookbar{display:flex;gap:10px;align-items:center}
 .cookbar .btn{min-height:48px;display:inline-flex;align-items:center;gap:8px;font-size:16px}
 .cookbar #cook{flex:1;justify-content:center}
+.cookbar #stepgo{flex:0 0 auto}
+#cm{position:fixed;inset:0;z-index:40;background:var(--paper);display:flex;flex-direction:column;padding:calc(10px + var(--st)) max(5vw,18px) calc(14px + var(--sb))}
+#cm[hidden]{display:none}
+.cmtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.cmx{width:48px;height:48px;border-radius:50%;border:1px solid var(--line2);background:var(--sheet);color:var(--ink);display:grid;place-content:center;cursor:pointer}
+#cmn{font:600 16px var(--text);color:var(--mut);font-variant-numeric:tabular-nums}
+.cmbar{height:4px;border-radius:2px;background:var(--line);margin:8px 0 18px;overflow:hidden}
+.cmbar i{display:block;height:100%;background:var(--acc);transition:width .25s var(--ease)}
+.cmbody{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.cmbody h2{font:800 28px/1.2 var(--text);margin:0 0 14px}
+.cmbody p{font-size:22px;line-height:1.55;margin:0}
+.cmbody .key{margin-top:18px;font-size:18px}
+.cmbody.in{animation:cmin .2s var(--ease)}
+@keyframes cmin{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.cmbody.in{animation:none}.cmbar i{transition:none}}
+.cmnav{display:flex;gap:12px;padding-top:14px}
+.cmnav .btn{flex:1;min-height:56px;font-size:18px;justify-content:center;display:inline-flex;align-items:center}
+.cmnav .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.cmnav .btn:disabled{opacity:.4}
 .cookbar #cook[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
 
 @media(hover:hover) and (pointer:fine){
@@ -348,7 +369,8 @@ body.open .cookbar{display:flex;gap:10px;align-items:center}
 <button data-v="shop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2l2 10h10l2-7H7"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>קניות<span class="bdg" id="shopn"></span></button>
 </nav>
 
-<div class="cookbar"><button class="btn" id="cook" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="cookt">מצב בישול: המסך יישאר דלוק</span></button></div>
+<div class="cookbar"><button class="btn" id="cook" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="cookt">מצב בישול: המסך יישאר דלוק</span></button><button class="btn" id="stepgo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>צעד אחר צעד</button></div>
+<div id="cm" role="dialog" aria-modal="true" aria-labelledby="cmh" hidden><div class="cmtop"><button class="cmx" id="cmx" aria-label="יציאה ממצב צעד אחר צעד"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="cmn" aria-live="polite"></span></div><div class="cmbar"><i id="cmp"></i></div><div class="cmbody" id="cmb"></div><div class="cmnav"><button class="btn" id="cmprev">הקודם</button><button class="btn pri" id="cmnext">הבא</button></div></div>
 
 <dialog class="fs" id="fs" aria-labelledby="fsh">
 <div class="grab" aria-hidden="true"></div>
@@ -482,15 +504,36 @@ function list(){
 }
 
 /* shopping list */
+// supermarket section for each ingredient: first matching rule wins (order matters: spices and sauces before broad words like עוף or חלב)
+const AISLE=[
+["תבלינים",/^(מלח|פלפל שחור|פלפל לבן|פלפל קאיין|קאיין|פלפל סצ'ואן|פפריקה|כמון|כורכום|אורגנו|טימין|תימין|קינמון|ציפורן|הל |הל$|זעתר|סומק|צ'ילי גרוס|פלפל חריף גרוס|גרם מסאלה|אבקת (?:קארי|שום|בצל|צ'ילי|חרדל)|שום גבישי|בצל גבישי|ג'ינג'ר (?:טחון|יבש)|עלי דפנה|זרעי כוסברה|כוסברה טחונה|ראס|בהרט|תבלין|תערובת|חמישה תבלינים|שיצ'ימי|אגוז מוסקט|שבע תבלינים|אניס)/],
+["קפואים",/(קפוא|קפואה|קפואים)/],
+["ירקות ופירות",/^(תות|למון|גבעול)/],
+["חלב, ביצים וגבינות",/^חמאה(?!ת)/],
+["רטבים, שמנים ושימורים",/(רוטב|סויה|חומץ|שמן|^טחינה|קטשופ|מיונז|חרדל|ריבה|רסק|עגבניות מרוסקות|שימורי|בקופסה|פחית|חלב קוקוס|קרם קוקוס|ציר|אבקת מרק|משחת|משחה|גוצ'וג'אנג|מירין|סאקה|יין|בירה|תמרינדי|זיתים|קייפר|מלפפונים חמוצים|חמוצים|צ'ילי מתוק|סרירצ'ה|הריסה|ממרח|חמאת בוטנים|פסטו|ווסטרשייר|רוטב דגים|פסאטה|מיובשות|סלסה|זית|צלפים|דאשי|צ'יפוטלה)/],
+["ירקות ופירות",/^(בצל|(?:שיני |שן )?שום|ג'ינג'ר(?! טחון)|גזר|עגבני(?!ות מרוסקות|ות מיובשות|ות בקופסה|ות שרי בקופסה)|מלפפו|מיץ (?:לימון|ליים|תפוז)|גרידת|ראשי? ברוקולי|בטטות|תירס|תות|פטל|פירות|גבעול|פלפל(?! שחור| לבן| קאיין| צ'ילי גרוס| חריף גרוס)|קישוא|חציל|תפוח|תפוחי|בטטה|ברוקולי|כרובית|כרוב|חסה|תרד|פטרוזיליה|כוסברה(?! טחונה)|שמיר|נענע|בזיליקום|בצל ירוק|עירית|לימון|ליים|אבוקדו|פטריות|פטריה|תירס טרי|שעועית ירוקה|אפונה טרייה|סלרי|צנונית|קולורבי|דלעת|דלורית|בננה|ענבים|תמר|מנגו|אננס|תפוז|רימון|צ'ילי|חלפיניו|סילאן טרי|שאלוט|כרישה|נבטי|עלי|תימין טרי|רוזמרין|טימין טרי|למון גראס|גלנגל|קפיר)/],
+["בשר, עוף ודגים",/(סטייק|עוף|חזה|שוקיים|כנפיים|פרגית|הודו|בקר|בשר|אנטריקוט|סינטה|צלעות|כבש|נקניק|קבנוס|פסטרמה|דג|סלמון|טונה(?! בקופסה)|שרימפס|חסילון|פילה|קציצ)/],
+["אורז, פסטה וקטניות",/(אורז|פסטה|ספגטי|פנה|אטריות|נודלס|קוסקוס|בורגול|קינואה|עדשים|חומוס(?! מוכן)|שעועית|גרגירי|שיבולת|קוואקר|גריסים|פתיתים|ניוקי|לזניה|פטוצ'יני)/],
+["חלב, ביצים וגבינות",/(ביצ|חלב(?! קוקוס)|גבינ|פרמזן|מוצרלה|פטה|שמנת|יוגורט|חמאה(?! בוטנים)|לבנה|קוטג'|ריקוטה|מסקרפונה|צ'דר|פרובולון|חלומי|טופו)/],
+["לחם ומאפים",/(טורטיות|קונכיות טאקו|לחם|פית|טורטיה|לחמני|באגט|בצק|לאפה|ראפ|קרקר|פירורי לחם|פנקו)/],
+["אפייה ויבשים",/(קמח|סוכר|דבש|סילאן|מייפל|שמרים|אבקת אפייה|סודה לשתייה|קורנפלור|עמילן|וניל|שוקולד|קקאו|אגוז|שקדים|בוטנים|קשיו|פיסטוק|צימוקים|חמוציות|שומשום|זרעי|גרנולה|קוקוס טחון|חלבון|סקופ)/],
+];
+const AO=["ירקות ופירות","לחם ומאפים","בשר, עוף ודגים","חלב, ביצים וגבינות","אורז, פסטה וקטניות","אפייה ויבשים","רטבים, שמנים ושימורים","תבלינים","קפואים","אחר"];
+const aisleOf=t=>{const x=tok(String(t).split(",")[0]).join(" ");for(const[n,re]of AISLE)if(re.test(x))return n;return "אחר"};
+// units that convert to each other: g/kg, ml/l, tsp/tbsp/cup (1 tbsp = 3 tsp, 1 cup = 16 tbsp)
+const UB={"גרם":["g",1],'ק"ג':["g",1000],'מ"ל':["ml",1],"ליטר":["ml",1000],"כפית":["t",1],"כף":["t",3],"כוס":["t",48]};
+const ub=u=>{if(!u||u.includes(" "))return null;return UB[SG[u]||u]||null};
+const fromBase=(d,v)=>d==="g"?(v>=1000?{a:v/1000,u:'ק"ג'}:{a:v,u:"גרם"}):d==="ml"?(v>=1000?{a:v/1000,u:"ליטר"}:{a:v,u:'מ"ל'}):(v<3?{a:v,u:"כפית"}:v<36?{a:Math.ceil(v/3*4-.01)/4,u:"כף"}:{a:Math.ceil(v/48*4-.01)/4,u:"כוס"});
 function shopItems(){const M2=new Map();
  shop.forEach(({id,n})=>{const r=R.find(x=>x.id===id);if(!r)return;const f=n/baseN(r);
   r.ing.forEach(([,items])=>items.forEach(([q,t,o])=>{const k=norm(t);let e=M2.get(k);if(!e){e={t,o:!!o,parts:[],from:new Set()};M2.set(k,e)}else if(!o)e.o=false;
    e.from.add(r.n);const p=pq(q);e.parts.push(p?{a:p.a*f,b:p.b!=null?p.b*f:null,u:p.u}:{raw:q})}))});
- return [...M2.entries()].map(([k,e])=>{const ps=e.parts;let qty;
+ return [...M2.entries()].map(([k,e])=>{const ps=e.parts.some(p=>p.raw==null)?e.parts.filter(p=>!(p.raw!=null&&!String(p.raw).trim())):e.parts;let qty;
   const allP=ps.every(p=>p.raw==null&&p.b==null),u=allP&&ps.length?ps[0].u:null;
-  if(allP&&ps.every(p=>p.u===u)){let a=ps.reduce((s,p)=>s+p.a,0);if(!u||/^(פחי|קופס|בקבוק|גביע|שיני|שן |שן$|סלסל|ענף)/.test(u))a=Math.ceil(a-.01);qty=fq({a,b:null,u},1)}
+  if(ps.length&&ps.every(p=>p.raw==null&&ub(p.u))&&new Set(ps.map(p=>ub(p.u)[0])).size===1){const d=ub(ps[0].u)[0],va=ps.reduce((s,p)=>s+p.a*ub(p.u)[1],0),rg=ps.some(p=>p.b!=null),vb=ps.reduce((s,p)=>s+(p.b??p.a)*ub(p.u)[1],0),o=fromBase(d,rg?vb:va),m=o.a/(rg?vb:va);qty=fq({a:va*m,b:rg?vb*m:null,u:o.u},1)}
+  else if(allP&&ps.every(p=>p.u===u)){let a=ps.reduce((s,p)=>s+p.a,0);if(!u||/^(פחי|קופס|בקבוק|גביע|שיני|שן |שן$|סלסל|ענף)/.test(u))a=Math.ceil(a-.01);qty=fq({a,b:null,u},1)}
   else qty=[...new Set(ps.map(p=>p.raw!=null?p.raw:fq(p,1)).filter(Boolean))].join(" + ");
-  return{k,t:e.t,o:e.o,qty,from:[...e.from]}})}
+  return{k,t:e.t,o:e.o,qty,from:[...e.from],ai:aisleOf(e.t)}})}
 const goBtn=g=>{const b=g.querySelector("[data-go]");if(b)b.addEventListener("click",()=>tabs.querySelector(`[data-v="${b.dataset.go}"]`).click())};
 function renderShop(){const g=document.getElementById("grid");
  const items=shopItems(),left=items.filter(i=>!shopCk.has(i.k)).length;
@@ -499,7 +542,7 @@ function renderShop(){const g=document.getElementById("grid");
  if(!shop.length){g.innerHTML=`<div class="empty">${cart}<p>הרשימה ריקה</p><small>בתוך מתכון, מתחת למצרכים, לוחצים על "הוספה לרשימת קניות". הכמויות מחושבות לפי מספר המנות שבחרת</small><button class="btn" data-go="all">לכל המתכונים</button></div>`;goBtn(g);return}
  g.innerHTML=`<div class="shop"><div class="rcp">${shop.map(({id,n})=>{const r=R.find(x=>x.id===id);return `<span class="rc"><a href="#${id}">${esc(r.n)} · ${n} ${esc(servWord(r))}</a><button data-rm="${id}" aria-label="הסרת ${esc(r.n)} מהרשימה">${xs}</button></span>`}).join("")}</div>
 <div class="acts">${navigator.share?`<button class="btn" id="shshare">שיתוף הרשימה</button>`:`<button class="btn" id="shcopy">העתקת הרשימה</button>`}<button class="btn" id="shclr">ניקוי הרשימה</button></div>
-<div class="sheet"><ul class="ing">${items.map(i=>`<li class="${shopCk.has(i.k)?"dn":""}"><label class="ck"><input type="checkbox" data-k="${esc(i.k)}"${shopCk.has(i.k)?" checked":""}><span>${i.qty?`<span class="q">${esc(i.qty)}</span> `:""}${esc(i.t)}${i.o?`<span class="opt">(רשות)</span>`:""}${shop.length>1?`<span class="from">${esc(i.from.join(", "))}</span>`:""}</span></label></li>`).join("")}</ul></div></div>`;
+${AO.map(a=>{const its=items.filter(i=>i.ai===a);return its.length?`<div class="sheet"><h3 class="ai">${a}<span>${its.length}</span></h3><ul class="ing">${its.map(i=>`<li class="${shopCk.has(i.k)?"dn":""}"><label class="ck"><input type="checkbox" data-k="${esc(i.k)}"${shopCk.has(i.k)?" checked":""}><span>${i.qty?`<span class="q">${esc(i.qty)}</span> `:""}${esc(i.t)}${i.o?`<span class="opt">(רשות)</span>`:""}${shop.length>1?`<span class="from">${esc(i.from.join(", "))}</span>`:""}</span></label></li>`).join("")}</ul></div>`:""}).join("")}</div>`;
  g.querySelectorAll("input[data-k]").forEach(c=>c.addEventListener("change",()=>{c.checked?shopCk.add(c.dataset.k):shopCk.delete(c.dataset.k);saveCk();c.closest("li").classList.toggle("dn",c.checked);const l=shopItems().filter(i=>!shopCk.has(i.k)).length;document.getElementById("count").textContent=l?l+" לקנות":"הכול נקנה"}));
  g.querySelectorAll("[data-rm]").forEach(b=>b.addEventListener("click",()=>{shop=shop.filter(x=>x.id!==b.dataset.rm);saveShop();renderShop()}));
  const txt=()=>"רשימת קניות\n"+shopItems().filter(i=>!shopCk.has(i.k)).map(i=>"- "+(i.qty?i.qty+" ":"")+i.t).join("\n");
@@ -617,7 +660,8 @@ ${any?grp("יש הכול",G[0])+grp("כנראה יש",G[1])+grp("חסרים מצ
 
 /* recipe screen (js) */
 const chev=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
-function detail(r){
+let curR=null;
+function detail(r){curR=r;
  const d=document.getElementById("detail");
  const tk="t:"+r.id,mine=Object.keys(st).filter(k=>k.startsWith(r.id+"-"));
  if(mine.length){if(!st[tk]){st[tk]=Date.now();save()}else if(Date.now()-st[tk]>12*36e5){mine.forEach(k=>delete st[k]);delete st[tk];save()}}
@@ -653,18 +697,38 @@ ${r.ahead?`<div class="ahead"><b>מראש:</b> ${esc(r.ahead)}</div>`:""}
 
 /* cooking mode: keep the screen on */
 const cook=document.getElementById("cook");let lock=null,wantLock=false;
-if(!("wakeLock" in navigator))document.querySelector(".cookbar").remove();
+if(!("wakeLock" in navigator))cook.remove();
 const setCook=on=>{wantLock=on;cook.setAttribute("aria-pressed",on);document.getElementById("cookt").textContent=on?"מצב בישול פעיל: המסך דלוק":"מצב בישול: המסך יישאר דלוק"};
 const getLock=async()=>{try{lock=await navigator.wakeLock.request("screen");lock.addEventListener("release",()=>{lock=null})}catch(e){setCook(false)}};
 cook.addEventListener("click",async()=>{if(wantLock){setCook(false);if(lock)lock.release()}else{setCook(true);await getLock()}});
 document.addEventListener("visibilitychange",()=>{if(wantLock&&!lock&&document.visibilityState==="visible")getLock()});
+
+/* step-by-step: one big step per screen; "next" marks the step done */
+const cm=document.getElementById("cm"),cmb=document.getElementById("cmb");let ci=0,cmFrom=null;
+function cmShow(){const r=curR,n=r.st.length,[h,t,k]=r.st[ci];
+ document.getElementById("cmn").textContent="צעד "+(ci+1)+" מתוך "+n;document.getElementById("cmp").style.width=((ci+1)/n*100)+"%";
+ cmb.innerHTML=`<h2 id="cmh">${esc(h)}</h2><p>${esc(t)}</p>${k?`<div class="key"><strong>${esc(k[0])}</strong> ${esc(k[1])}</div>`:""}`;
+ cmb.classList.remove("in");void cmb.offsetWidth;cmb.classList.add("in");cmb.scrollTop=0;
+ document.getElementById("cmprev").disabled=ci===0;document.getElementById("cmnext").textContent=ci===n-1?"סיום":"הבא"}
+function cmOpen(){const r=curR;if(!r)return;const i=r.st.findIndex((_,j)=>!st[r.id+"-s"+j]);ci=i<0?0:i;cmFrom=document.activeElement;cm.hidden=false;document.body.style.overflow="hidden";cmShow();document.getElementById("cmnext").focus();
+ if("wakeLock" in navigator&&!wantLock){setCook(true);getLock()}}
+function cmClose(){if(cm.hidden)return;cm.hidden=true;document.body.style.overflow="";if(curR&&document.body.classList.contains("open")){const y=window.scrollY;detail(curR);window.scrollTo(0,y)}const b=document.getElementById("stepgo");if(b)b.focus({preventScroll:true})}
+const cmNext=()=>{const r=curR;st[r.id+"-s"+ci]=true;st["t:"+r.id]=Date.now();save();if(ci<r.st.length-1){ci++;cmShow()}else cmClose()};
+const cmPrev=()=>{if(ci>0){ci--;cmShow()}};
+document.getElementById("stepgo").addEventListener("click",cmOpen);
+document.getElementById("cmx").addEventListener("click",cmClose);
+document.getElementById("cmnext").addEventListener("click",cmNext);document.getElementById("cmprev").addEventListener("click",cmPrev);
+cm.addEventListener("keydown",e=>{if(e.key==="Escape")cmClose();else if(e.key==="ArrowLeft")cmNext();else if(e.key==="ArrowRight")cmPrev()});
+// swipe: in RTL the next step comes from the left, so a swipe to the right goes forward
+let sx=0,sy=0;cmb.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+cmb.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)dx>0?cmNext():cmPrev()},{passive:true});
 
 document.getElementById("cred").innerHTML=R.map(r=>r.src?`<li>${esc(r.n)}: <a href="${esc(r.src.url)}" target="_blank" rel="noopener">${esc(r.src.title)}</a>, ${esc(r.src.site)}</li>`:"").join("");
 
 /* routing */
 let ly=0,prevId="";
 document.getElementById("grid").addEventListener("click",e=>{const a=e.target.closest("a.sc");if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();history.pushState({app:1},"",a.getAttribute("href"));route()});
-function route(){const id=location.hash.slice(1);const r=R.find(x=>x.id===id);
+function route(){cmClose();const id=location.hash.slice(1);const r=R.find(x=>x.id===id);
  const was=document.body.classList.contains("open");
  if(r&&!was){ly=window.scrollY;prevId=r.id}
  if(!r&&was&&wantLock){setCook(false);if(lock)lock.release()}
