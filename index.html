@@ -320,6 +320,8 @@ ol.steps li.done .key{opacity:.7}
 ol.steps li.done::before{content:"";background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat;animation:pop .3s var(--ease)}
 ol.steps b.h{display:block;font-weight:700;font-size:17px;margin-bottom:2px}
 .sp{display:block}.sp+.sp{margin-top:8px}
+.ing .alt{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:var(--ink2)}
+.ing .alt b{color:var(--acc-ink);font-weight:700}
 .dtog{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:6px 0 4px;border-radius:14px;background:var(--fill)}
 .dtog button{min-height:40px;padding:0 16px;border:0;border-radius:11px;background:transparent;color:var(--ink2);font:500 15px var(--text);cursor:pointer}
 .dtog [aria-pressed=true]{background:var(--thumb);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -724,7 +726,7 @@ function detail(r){curR=r;
  if(mine.length){if(!st[tk]){st[tk]=Date.now();save()}else if(Date.now()-st[tk]>12*36e5){mine.forEach(k=>delete st[k]);delete st[tk];save()}}
  const b0=baseN(r),inShop=shop.find(x=>x.id===r.id);let pn=PORT[r.id]||(inShop?inShop.n:b0);const f0=pn/b0;
  let n=0;
- const ing=r.ing.map(([g,items])=>`<li class="grp2">${esc(g)}</li>`+items.map(([q,t,o])=>{const id=r.id+"-i"+(n++);return `<li><label class="ck"><input type="checkbox" data-id="${id}"${st[id]?" checked":""}><span><span class="q" data-q="${esc(q)}">${esc(scaleQ(q,f0))}</span> ${esc(t)}${o?`<span class="opt">(${esc(o)})</span>`:""}${(l=>l>=4?`<span class="rare r${l}">${LV[l]}</span>`:"")(RK(canon(t))[0])}</span></label></li>`}).join("")).join("");
+ const ing=r.ing.map(([g,items])=>`<li class="grp2">${esc(g)}</li>`+items.map(([q,t,o])=>{const id=r.id+"-i"+(n++);return `<li><label class="ck"><input type="checkbox" data-id="${id}"${st[id]?" checked":""}><span><span class="q" data-q="${esc(q)}">${esc(scaleQ(q,f0))}</span> ${esc(t)}${o?`<span class="opt">(${esc(o)})</span>`:""}${(l=>l>=4?`<span class="rare r${l}">${LV[l]}</span>`:"")(RK(canon(t))[0])}${r.alt&&r.alt[t]?`<span class="alt"><b>אין בבית?</b> ${esc(r.alt[t])}</span>`:""}</span></label></li>`}).join("")).join("");
  const steps=r.st.map(([h,t,k],i)=>{const id=r.id+"-s"+i;return `<li tabindex="0" role="checkbox" data-id="${id}" class="${st[id]?"done":""}" aria-checked="${!!st[id]}"><b class="h">${esc(h)}</b><span class="tx">${stepHtml(r,i)}</span>${k?`<div class="key"><strong>${esc(k[0])}</strong> ${esc(k[1])}</div>`:""}</li>`}).join("");
  const src=r.src&&r.src.site!=="Wikimedia Commons"?`<p class="serv">המתכון המקורי: <a href="${esc(r.src.url)}" target="_blank" rel="noopener">${esc(r.src.title)}</a>, ${esc(r.src.site)}${r.src.count?`, דירוג ${esc(r.src.rating)} מ־${Number(r.src.count).toLocaleString("he-IL")} מדרגים`:""}</p>`:"";
  d.innerHTML=`<div class="dhero">${img(r)}<button class="fab bk" id="back" aria-label="חזרה לרשימה">${chev}</button><button class="fab hrt" id="fav" aria-pressed="${fav.has(r.id)}" aria-label="שמירה במועדפים">${heart}</button></div>
